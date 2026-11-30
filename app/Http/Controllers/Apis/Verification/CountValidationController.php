@@ -64,7 +64,7 @@ class CountValidationController extends Controller
             data: $result,
             message: 'Validación de conteo procesada exitosamente',
             serviceName: 'save-count-validation',
-            httpStatus: $result['replayed'] ? 200 : 201,
+            httpStatus: 201,
         );
     }
 

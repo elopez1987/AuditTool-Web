@@ -137,7 +137,7 @@ it('generates API contracts with the correct credentials responses and product p
     foreach ([
         'start-count-validation' => ['startCountValidation', ['AsnId']],
         'verified-counts' => ['listVerifiedCounts', ['AsnId']],
-        'save-count-validation' => ['saveCountValidation', ['AsnId', 'Source', 'ExpectedLineId', 'TypeId', 'Action', 'ClientOperationId']],
+        'save-count-validation' => ['saveCountValidation', ['AsnId', 'Source', 'ExpectedLineId', 'TypeId', 'Action']],
         'review-required-counts' => ['listReviewRequiredCounts', ['AsnId']],
         'reclassify-verified-count' => ['reclassifyVerifiedCount', ['AsnId', 'Source', 'ExpectedLineId', 'FromTypeId', 'ToTypeId', 'Quantity', 'ClientOperationId']],
     ] as $action => [$operationId, $fields]) {

@@ -18,9 +18,8 @@ class SaveCountValidationRequest extends FormRequest
             'AsnId' => ['required', 'uuid'],
             'Source' => ['required', Rule::enum(VerificationSource::class)],
             'ExpectedLineId' => ['required', 'integer', 'min:1'],
-            'TypeId' => ['required', Rule::enum(VerificationType::class)],
+            'TypeId' => ['required', Rule::in([VerificationType::Rotary->value])],
             'Action' => ['required', Rule::enum(CountValidationAction::class)],
-            'ClientOperationId' => ['required', 'uuid'],
         ];
     }
 

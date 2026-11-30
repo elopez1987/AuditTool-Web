@@ -12,7 +12,6 @@ final readonly class SaveCountValidationData
         public int $lineId,
         public VerificationType $type,
         public CountValidationAction $action,
-        public string $operationId,
         public int $userId,
         public string $username,
     ) {}
@@ -26,7 +25,6 @@ final readonly class SaveCountValidationData
             lineId: (int) $data['ExpectedLineId'],
             type: VerificationType::from($data['TypeId']),
             action: CountValidationAction::from($data['Action']),
-            operationId: strtolower($data['ClientOperationId']),
             userId: $userId,
             username: $username,
         );

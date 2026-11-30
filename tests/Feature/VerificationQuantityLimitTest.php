@@ -488,16 +488,15 @@ it('includes CreditNote products with their final verification balances', functi
         'AsnId' => verificationPayload(1)['AsnId'],
     ])->assertOk();
     foreach ([
-        ['StockRoute', 'TRP-01', '99d50b98-d09b-44a8-ab54-5a18449de916'],
-        ['CreditNote', 'TRP-01', 'a9d50b98-d09b-44a8-ab54-5a18449de916'],
-    ] as [$source, $type, $operationId]) {
+        ['StockRoute', 'TRP-01'],
+        ['CreditNote', 'TRP-01'],
+    ] as [$source, $type]) {
         $this->postJson('/api/v1/verification/save-count-validation', [
             'AsnId' => verificationPayload(1)['AsnId'],
             'Source' => $source,
             'ExpectedLineId' => 1,
             'TypeId' => $type,
             'Action' => 'Confirmed',
-            'ClientOperationId' => $operationId,
         ])->assertCreated();
     }
 
@@ -534,7 +533,6 @@ it('rejects EDI creation when a validated StockRoute rule fails', function (arra
         'ExpectedLineId' => 1,
         'TypeId' => 'TRP-01',
         'Action' => 'Confirmed',
-        'ClientOperationId' => 'b9d50b98-d09b-44a8-ab54-5a18449de916',
     ])
         ->assertConflict()
         ->assertJsonPath('message', $message);
@@ -734,27 +732,15 @@ it('confirms, reviews, and partially reclassifies verified quantities', function
     $this->postJson('/api/v1/verification/verified-counts', [
         'AsnId' => verificationPayload(1)['AsnId'],
     ])->assertOk()
-        ->assertJsonCount(2, 'data.StockRoute')
+        ->assertJsonCount(1, 'data.StockRoute')
         ->assertJsonPath('data.StockRoute.0.TypeId', 'TRP-01')
-        ->assertJsonPath('data.StockRoute.0.VerifiedQuantity', '5.0000')
-        ->assertJsonPath('data.StockRoute.1.TypeId', 'TRP-02')
-        ->assertJsonPath('data.StockRoute.1.VerifiedQuantity', '4.0000');
-
-    $this->postJson('/api/v1/verification/save-count-validation', [
-        'AsnId' => verificationPayload(1)['AsnId'],
-        'Source' => 'StockRoute',
-        'ExpectedLineId' => 1,
-        'TypeId' => 'TRP-02',
-        'Action' => 'Confirmed',
-        'ClientOperationId' => '09d50b98-d09b-44a8-ab54-5a18449de916',
-    ])->assertCreated()->assertJsonPath('data.completed', false);
+        ->assertJsonPath('data.StockRoute.0.VerifiedQuantity', '5.0000');
     $this->postJson('/api/v1/verification/save-count-validation', [
         'AsnId' => verificationPayload(1)['AsnId'],
         'Source' => 'StockRoute',
         'ExpectedLineId' => 1,
         'TypeId' => 'TRP-01',
         'Action' => 'ReviewRequired',
-        'ClientOperationId' => '19d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertCreated();
     $this->postJson('/api/v1/verification/review-required-counts', [
         'AsnId' => verificationPayload(1)['AsnId'],
@@ -822,7 +808,6 @@ it('rejects reclassification when existing counts exceed ExpectedTotal', functio
         'ExpectedLineId' => 1,
         'TypeId' => 'TRP-01',
         'Action' => 'ReviewRequired',
-        'ClientOperationId' => '39d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertCreated();
 
     $this->postJson('/api/v1/verification/reclassify-verified-count', [
@@ -875,17 +860,8 @@ it('recalculates CreditNote balances after partial reclassification', function (
         'AsnId' => verificationPayload(1)['AsnId'],
         'Source' => 'CreditNote',
         'ExpectedLineId' => 1,
-        'TypeId' => 'TRP-02',
-        'Action' => 'Confirmed',
-        'ClientOperationId' => '59d50b98-d09b-44a8-ab54-5a18449de916',
-    ])->assertCreated();
-    $this->postJson('/api/v1/verification/save-count-validation', [
-        'AsnId' => verificationPayload(1)['AsnId'],
-        'Source' => 'CreditNote',
-        'ExpectedLineId' => 1,
         'TypeId' => 'TRP-01',
         'Action' => 'ReviewRequired',
-        'ClientOperationId' => '69d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertCreated();
 
     $this->postJson('/api/v1/verification/reclassify-verified-count', [

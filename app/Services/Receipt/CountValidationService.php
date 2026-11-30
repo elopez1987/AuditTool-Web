@@ -60,7 +60,7 @@ final readonly class CountValidationService
         }, 3);
     }
 
-    /** @return array{status: string, completed: bool, replayed: bool} */
+    /** @return array{status: string, completed: bool} */
     public function save(SaveCountValidationData $data): array
     {
         return $this->connection->transaction(function () use ($data): array {
@@ -72,30 +72,18 @@ final readonly class CountValidationService
                 throw new ApiEntityNotFoundException('El grupo de conteo no pertenece al vale.');
             }
 
-            $events = $this->repository->events((int) $asn->id);
-            $replayed = $this->assertOperation($events, $data->operationId, [
+            $this->repository->recordEvent((int) $asn->id, $data->userId, [
                 'Action' => $data->action->value,
                 'Source' => $data->source->value,
                 'ExpectedLineId' => $data->lineId,
                 'TypeId' => $data->type->value,
             ]);
 
-            if (! $replayed) {
-                $this->repository->recordEvent((int) $asn->id, $data->userId, [
-                    'Action' => $data->action->value,
-                    'Source' => $data->source->value,
-                    'ExpectedLineId' => $data->lineId,
-                    'TypeId' => $data->type->value,
-                    'ClientOperationId' => $data->operationId,
-                ]);
-            }
-
             $completed = $this->completeIfConfirmed($asn);
 
             return [
                 'status' => $data->action->value,
                 'completed' => $completed,
-                'replayed' => $replayed,
             ];
         }, 3);
     }
@@ -244,7 +232,7 @@ final readonly class CountValidationService
         ];
 
         foreach ($this->verificationRepository->lines($receiptId) as $line) {
-            foreach (VerificationType::cases() as $type) {
+            foreach ([VerificationType::Rotary] as $type) {
                 $total = $this->totals($receiptId, $line)[$type->value];
                 if (! $total->isPositive()) {
                     continue;
@@ -256,7 +244,7 @@ final readonly class CountValidationService
                     'PartNumberCode' => $line->partNumberCode,
                     'Description' => $line->description,
                     'BarCode' => $line->barcode,
-                    'UnitId' => $line->unitId,
+                    //                    'UnitId' => $line->unitId,
                     'UoMBase' => $line->unitCode,
                     'TypeId' => $type->value,
                     'VerifiedQuantity' => (string) $total,
