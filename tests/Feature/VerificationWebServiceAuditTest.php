@@ -72,7 +72,17 @@ it('audits the final validation response on every verification endpoint', functi
         ->and($event->value01)->toBe('mobile.user')
         ->and($event->value02)->toBe('POST')
         ->and($event->value04)->toBe('api/v1/verification/'.$endpoint);
-})->with(['verification', 'search-voucher', 'start-voucher', 'finish-voucher']);
+})->with([
+    'verification',
+    'search-voucher',
+    'start-voucher',
+    'finish-voucher',
+    'start-count-validation',
+    'verified-counts',
+    'save-count-validation',
+    'review-required-counts',
+    'reclassify-verified-count',
+]);
 
 it('audits successful requests with receipt context and the exact returned json', function (): void {
     $payload = [

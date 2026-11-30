@@ -16,6 +16,8 @@ class ReceiptAsnRepository
 
     const string STATUS_PREDESCARGA = 'PR';
 
+    const string STATUS_TERMINADO = 'TR';
+
     const string STATUS_PROGRAMADO = 'PG';
 
     public function findByShipmentid(string $VoucherId): ?ReceiptAsn

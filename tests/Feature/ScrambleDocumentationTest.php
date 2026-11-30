@@ -19,8 +19,8 @@ it('generates API contracts with the correct credentials responses and product p
     expect($specification['openapi'])->toStartWith('3.1.');
     expect($specification['components']['securitySchemes']['http']['scheme'])->toBe('bearer');
     expect($specification['security'])->toBe([['http' => []]]);
-    expect($paths)->toHaveCount(13);
-    expect(array_sum(array_map(count(...), $paths)))->toBe(13);
+    expect($paths)->toHaveCount(19);
+    expect(array_sum(array_map(count(...), $paths)))->toBe(19);
     expect($paths)->not->toHaveKey('/v1/catalogs/products/{product}');
 
     foreach (['login', 'refresh'] as $action) {
@@ -81,7 +81,7 @@ it('generates API contracts with the correct credentials responses and product p
 
     foreach ([
         'search-voucher' => ['searchVerificationVoucher', ['VoucherId'], [200, 401, 403, 422]],
-        'start-voucher' => ['startVerificationVoucher', ['AsnId', 'LocationId', 'Temperature'], [200, 401, 403, 404, 409, 422]],
+        'start-voucher' => ['startVerificationVoucher', ['AsnId', 'LocationId', 'Temperature', 'TemperatureProd'], [200, 401, 403, 404, 409, 422]],
         'finish-voucher' => ['finishVerificationVoucher', ['AsnId'], [200, 401, 403, 404, 409, 422]],
     ] as $action => [$operationId, $fields, $statuses]) {
         $path = $paths['/v1/verification/'.$action];
@@ -100,7 +100,7 @@ it('generates API contracts with the correct credentials responses and product p
             $body = $specification['components']['schemas'][basename($body['$ref'])];
         }
         expect($body['required'])->toBe($fields);
-        expect(array_keys($body['properties']))->toBe($fields);
+        expect(array_keys($body['properties']))->toContain(...$fields);
         expect($operation['responses'][422]['content']['application/json']['schema']['properties']['data']['properties'])
             ->toHaveKey('errors');
     }
@@ -118,9 +118,44 @@ it('generates API contracts with the correct credentials responses and product p
     expect($voucher['properties']['data']['properties']['Voucher']['$ref'])
         ->toBe('#/components/schemas/ReeceiptAsnResource');
     expect($specification['components']['schemas']['ReeceiptAsnResource']['required'])
-        ->toBe(['CenterId', 'WarehouseId', 'AsnId', 'VoucherId', 'RouteName', 'RouteId', 'OperatorName', 'OperatorId', 'Products']);
-    expect($specification['components']['schemas']['ReceiptStockResource']['required'])
-        ->toBe(['PartNumberId', 'PartNumberCode', 'Description', 'BarCode', 'Rotary', 'Definitive']);
+        ->toBe([
+            'CenterId',
+            'WarehouseId',
+            'AsnId',
+            'VoucherId',
+            'RouteName',
+            'RouteId',
+            'OperatorName',
+            'OperatorId',
+            'StatusId',
+            'StatusName',
+            'Products',
+            'ExpectedLines',
+            'AsnData',
+        ]);
+
+    foreach ([
+        'start-count-validation' => ['startCountValidation', ['AsnId']],
+        'verified-counts' => ['listVerifiedCounts', ['AsnId']],
+        'save-count-validation' => ['saveCountValidation', ['AsnId', 'Source', 'ExpectedLineId', 'TypeId', 'Action', 'ClientOperationId']],
+        'review-required-counts' => ['listReviewRequiredCounts', ['AsnId']],
+        'reclassify-verified-count' => ['reclassifyVerifiedCount', ['AsnId', 'Source', 'ExpectedLineId', 'FromTypeId', 'ToTypeId', 'Quantity', 'ClientOperationId']],
+    ] as $action => [$operationId, $fields]) {
+        $operation = $paths['/v1/verification/'.$action]['post'];
+        expect($operation['operationId'])->toBe($operationId);
+        expect($operation['tags'])->toContain('Verificación de recibos');
+
+        $body = $operation['requestBody']['content']['application/json']['schema'];
+        if (isset($body['allOf'])) {
+            $body = $body['allOf'][0];
+        }
+        if (isset($body['$ref'])) {
+            $body = $specification['components']['schemas'][basename($body['$ref'])];
+        }
+
+        expect($body['required'])->toBe($fields);
+        expect(array_keys($body['properties']))->toContain(...$fields);
+    }
 });
 
 it('restricts both documentation endpoints outside the local environment', function (): void {

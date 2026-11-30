@@ -9,7 +9,6 @@ use App\Exceptions\ApiEntityNotFoundException;
 use App\Models\Receipt\ReceiptAsn;
 use App\Repositories\Receipt\ReceiptAsnRepository;
 use App\Repositories\Receipt\VerificationRepository;
-use App\Services\Configuration\EdiShipmentPayloadService;
 use Illuminate\Database\ConnectionInterface;
 
 readonly class ReceiptAsnService
@@ -22,7 +21,6 @@ readonly class ReceiptAsnService
         private ReceiptAsnRepository $asnRepository,
         private VerificationRepository $verificationRepository,
         private VerificationService $verificationService,
-        private EdiShipmentPayloadService $ediShipmentPayloadService,
         private ConnectionInterface $connection,
     ) {}
 
@@ -80,14 +78,12 @@ readonly class ReceiptAsnService
             if ($receiptAsn->statusid !== self::STATUS_IN_PROCESS) {
                 throw new ApiBusinessRuleException('El recibo no se encuentra en estatus EN PROCESO.');
             }
-
             $this->verificationService->confirmFinish(
                 (int) $receiptAsn->id,
                 (bool) ($data['ConfirmShortages'] ?? false),
                 $data['ShortageReason'] ?? null,
                 $data['UserId'],
             );
-            $this->ediShipmentPayloadService->createPendingFor($receiptAsn);
             $this->asnRepository->updateFinishLocationAsn($receiptAsn);
         }, 3);
     }
