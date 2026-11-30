@@ -36,6 +36,17 @@ beforeEach(function (): void {
         $table->string('statusid');
         $table->timestamps();
     });
+    Schema::create('storageevidencephotos', function (Blueprint $table): void {
+        $table->id();
+        $table->string('model_type');
+        $table->unsignedBigInteger('model_id');
+        $table->string('path');
+        $table->unsignedBigInteger('createuser');
+        $table->string('auxiliary01')->nullable();
+        $table->string('auxiliary02')->nullable();
+        $table->string('auxiliary03')->nullable();
+        $table->timestamps();
+    });
     Schema::create('inventoryunitsmeasure', function (Blueprint $table): void {
         $table->id();
         $table->string('unitmeasureid');
@@ -757,7 +768,6 @@ it('confirms, reviews, and partially reclassifies verified quantities', function
         'Quantity' => 1,
         'CategoryId' => 1,
         'EvidencePath' => verificationEvidencePath(),
-        'ClientOperationId' => '29d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertCreated()
         ->assertJsonPath('data.completed', true);
 
@@ -767,6 +777,16 @@ it('confirms, reviews, and partially reclassifies verified quantities', function
         ->toBe(5)
         ->and(ReceiptVerification::query()->where('receiptstock_id', 1)->count())
         ->toBe(3);
+    $reclassifiedVerification = ReceiptVerification::query()
+        ->where('receiptstock_id', 1)
+        ->where('type_id', 'TRP-02')
+        ->where('quantity', 1)
+        ->sole();
+    $this->assertDatabaseHas('storageevidencephotos', [
+        'model_type' => ReceiptVerification::class,
+        'model_id' => $reclassifiedVerification->id,
+        'auxiliary01' => 'TRP-02',
+    ]);
     expect(DB::table('receiptasntimes')->where('receiptid', 1)->value('verifyfinishdate'))->not->toBeNull();
     $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertConflict()
         ->assertJsonPath('message', 'El recibo debe estar EN PROCESO para registrar producto.');
@@ -819,7 +839,6 @@ it('rejects reclassification when existing counts exceed ExpectedTotal', functio
         'Quantity' => 1,
         'CategoryId' => 1,
         'EvidencePath' => verificationEvidencePath(),
-        'ClientOperationId' => '49d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertConflict()
         ->assertJsonPath('message', 'Los conteos de la línea exceden ExpectedTotal; requiere conciliación.');
 });
@@ -873,7 +892,6 @@ it('recalculates CreditNote balances after partial reclassification', function (
         'Quantity' => 1,
         'CategoryId' => 1,
         'EvidencePath' => verificationEvidencePath(),
-        'ClientOperationId' => '79d50b98-d09b-44a8-ab54-5a18449de916',
     ])->assertCreated();
 
     $this->assertDatabaseHas('receipt_stock_credits', [

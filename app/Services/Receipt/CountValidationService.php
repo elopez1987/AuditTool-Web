@@ -6,7 +6,6 @@ namespace App\Services\Receipt;
 
 use App\Exceptions\ApiBusinessRuleException;
 use App\Exceptions\ApiEntityNotFoundException;
-use App\Models\General\StorageComment;
 use App\Models\Receipt\ReceiptAsn;
 use App\Models\Receipt\ReceiptVerification;
 use App\Repositories\Receipt\CountValidationRepository;
@@ -15,7 +14,6 @@ use App\Services\Configuration\EdiShipmentPayloadService;
 use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
 final readonly class CountValidationService
@@ -108,12 +106,17 @@ final readonly class CountValidationService
         }, 3);
     }
 
-    /** @param null|Closure(ReceiptAsn): string $storeEvidence
-     * @return array{status: string, completed: bool, replayed: bool}
+    /**
+     * @param  null|Closure(ReceiptAsn): string  $storeEvidence
+     * @param  null|Closure(ReceiptAsn, ReceiptVerification, string): void  $attachEvidence
+     * @return array{status: string, completed: bool}
      */
-    public function reclassify(ReclassifyVerifiedCountData $data, ?Closure $storeEvidence = null): array
-    {
-        return $this->connection->transaction(function () use ($data, $storeEvidence): array {
+    public function reclassify(
+        ReclassifyVerifiedCountData $data,
+        ?Closure $storeEvidence = null,
+        ?Closure $attachEvidence = null,
+    ): array {
+        return $this->connection->transaction(function () use ($data, $storeEvidence, $attachEvidence): array {
             $asn = $this->lockedActiveValidation($data->asnId, $data->userId, $data->username);
 
             if ($data->fromType === $data->toType) {
@@ -122,23 +125,6 @@ final readonly class CountValidationService
 
             $line = $this->line((int) $asn->id, $data->source, $data->lineId);
             $events = $this->repository->events((int) $asn->id);
-            $replayed = $this->assertOperation($events, $data->operationId, [
-                'Action' => CountValidationAction::Confirmed->value,
-                'Source' => $data->source->value,
-                'ExpectedLineId' => $data->lineId,
-                'FromTypeId' => $data->fromType->value,
-                'ToTypeId' => $data->toType->value,
-                'Quantity' => $data->quantity,
-            ]);
-
-            if ($replayed) {
-                return [
-                    'status' => CountValidationAction::Confirmed->value,
-                    'completed' => $this->completeIfConfirmed($asn),
-                    'replayed' => true,
-                ];
-            }
-
             $statuses = $this->statuses($events);
             $fromKey = $this->key($data->source, $data->lineId, $data->fromType);
             if (($statuses[$fromKey] ?? 'Pending') !== CountValidationAction::ReviewRequired->value) {
@@ -176,6 +162,7 @@ final readonly class CountValidationService
             }
 
             $remaining = $quantity;
+            $reclassifiedCaptures = [];
             foreach ($captures as $capture) {
                 if ($remaining->isZero()) {
                     break;
@@ -186,9 +173,10 @@ final readonly class CountValidationService
 
                 if ($moved->isEqualTo($captured)) {
                     $this->updateType($capture, $data, $evidencePath);
+                    $reclassifiedCaptures[] = $capture;
                 } else {
                     $capture->update(['quantity' => (string) $captured->minus($moved)]);
-                    $this->splitCapture($capture, $moved, $data, $evidencePath);
+                    $reclassifiedCaptures[] = $this->splitCapture($capture, $moved, $data, $evidencePath);
                 }
 
                 $remaining = $remaining->minus($moved);
@@ -200,6 +188,12 @@ final readonly class CountValidationService
             }
 
             $this->refreshCreditBalances((int) $asn->id, $line, $projected);
+            if ($evidencePath !== null && $attachEvidence !== null) {
+                foreach ($reclassifiedCaptures as $capture) {
+                    $attachEvidence($asn, $capture, $evidencePath);
+                }
+            }
+
             foreach ([$data->fromType, $data->toType] as $type) {
                 $this->repository->recordEvent((int) $asn->id, $data->userId, [
                     'Action' => CountValidationAction::Confirmed->value,
@@ -209,14 +203,12 @@ final readonly class CountValidationService
                     'FromTypeId' => $data->fromType->value,
                     'ToTypeId' => $data->toType->value,
                     'Quantity' => (string) $quantity,
-                    'ClientOperationId' => $data->operationId,
                 ]);
             }
 
             return [
                 'status' => CountValidationAction::Confirmed->value,
                 'completed' => $this->completeIfConfirmed($asn),
-                'replayed' => false,
             ];
         }, 3);
     }
@@ -364,29 +356,6 @@ final readonly class CountValidationService
         return $result;
     }
 
-    /** @param Collection<int, StorageComment> $events
-     * @param  array<string, mixed>  $expected
-     */
-    private function assertOperation(iterable $events, string $operationId, array $expected): bool
-    {
-        foreach ($events as $event) {
-            $payload = json_decode((string) $event->comment, true);
-            if (! is_array($payload) || ($payload['ClientOperationId'] ?? null) !== $operationId) {
-                continue;
-            }
-
-            foreach ($expected as $key => $value) {
-                if (($payload[$key] ?? null) !== $value) {
-                    throw new ApiBusinessRuleException('ClientOperationId ya fue utilizado con otros datos.');
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
     private function completeIfConfirmed(ReceiptAsn $asn): bool
     {
         $groups = $this->flatten($this->groups((int) $asn->id));
@@ -421,7 +390,7 @@ final readonly class CountValidationService
         BigDecimal $quantity,
         ReclassifyVerifiedCountData $data,
         ?string $evidencePath,
-    ): void {
+    ): ReceiptVerification {
         $split = $capture->replicate();
         $split->quantity = (string) $quantity;
         $split->type_id = $data->toType->value;
@@ -434,7 +403,7 @@ final readonly class CountValidationService
             $split->evidence_path = $evidencePath;
         }
 
-        $this->repository->createSplitCapture($split);
+        return $this->repository->createSplitCapture($split);
     }
 
     /** @param array<string, BigDecimal> $totals */

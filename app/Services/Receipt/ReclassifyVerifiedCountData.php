@@ -15,7 +15,6 @@ final readonly class ReclassifyVerifiedCountData
         public string $quantity,
         public ?int $categoryId,
         public ?string $evidencePath,
-        public string $operationId,
         public int $userId,
         public string $username,
     ) {}
@@ -32,7 +31,6 @@ final readonly class ReclassifyVerifiedCountData
             quantity: (string) $data['Quantity'],
             categoryId: isset($data['CategoryId']) ? (int) $data['CategoryId'] : null,
             evidencePath: $data['EvidencePath'] ?? null,
-            operationId: strtolower($data['ClientOperationId']),
             userId: $userId,
             username: $username,
         );

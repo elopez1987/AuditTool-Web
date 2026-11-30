@@ -22,7 +22,6 @@ class ReclassifyVerifiedCountRequest extends FormRequest
             'Quantity' => ['bail', 'required', 'numeric', 'regex:/^\d{1,14}(?:\.\d{1,4})?$/', 'gt:0'],
             'CategoryId' => ['nullable', 'integer', 'required_if:ToTypeId,TRP-02'],
             'EvidencePath' => ['nullable', 'string', 'required_if:ToTypeId,TRP-02'],
-            'ClientOperationId' => ['required', 'uuid'],
         ];
     }
 

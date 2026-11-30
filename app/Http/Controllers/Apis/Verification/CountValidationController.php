@@ -98,13 +98,22 @@ class CountValidationController extends Controller
                     'ReceiptVerification',
                 );
             },
+            function (ReceiptAsn $asn, ReceiptVerification $verification, string $path) use ($data): void {
+                $this->createEvidencePhoto(
+                    ReceiptVerification::class,
+                    $verification->getKey(),
+                    $path,
+                    $data->toType->value,
+                    $asn,
+                );
+            },
         );
 
         return $this->modernSuccessResponse(
             data: $result,
             message: 'Reclasificación procesada exitosamente',
             serviceName: 'reclassify-verified-count',
-            httpStatus: $result['replayed'] ? 200 : 201,
+            httpStatus: 201,
         );
     }
 }
