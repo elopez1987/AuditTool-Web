@@ -12030,6 +12030,12 @@ a {
   text-decoration: none;
 }
 
+.topbar .nav-link, .topbar .navbar-brand, .topbar .sidebartoggler, .topbar .nav-toggler, .topbar .topbartoggler, .topbar .nav-link .text-white, .topbar .navbar-brand .text-white {
+  color: white !important;
+  font-size: 14px !important;
+  font-weight: 500;
+}
+
 @media (min-width: 768px) {
   #main-wrapper[data-layout=horizontal] .sidebar-nav #sidebarnav > .sidebar-item ul {
     width: 280px;
@@ -13035,7 +13041,7 @@ tfoot input {
 .card-header,
 .modal-header {
   padding: 1rem 1.25rem;
-  background: #fafafa !important;
+  background: #cfd8dc !important;
   color: #00657d;
   border-bottom: 1px solid #e4e7ec;
   font-weight: 600;
@@ -13079,20 +13085,6 @@ tfoot input {
 .topbar {
   border-bottom: 1px solid #e4e7ec;
   box-shadow: none;
-}
-
-.topbar .nav-link,
-.topbar .navbar-brand,
-.topbar .sidebartoggler,
-.topbar .nav-toggler,
-.topbar .topbartoggler,
-.topbar .nav-link .text-white,
-.topbar .navbar-brand .text-white {
-  color: #1f2937 !important;
-}
-
-.topbar .nav-link:hover {
-  color: #00758f !important;
 }
 
 #main-wrapper .sidebar-nav ul .sidebar-item > .sidebar-link {

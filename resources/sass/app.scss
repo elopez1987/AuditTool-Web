@@ -90,7 +90,11 @@ a {
   text-decoration: none;
 }
 
-
+.topbar .nav-link, .topbar .navbar-brand, .topbar .sidebartoggler, .topbar .nav-toggler, .topbar .topbartoggler, .topbar .nav-link .text-white, .topbar .navbar-brand .text-white {
+  color: white !important;
+  font-size: 14px !important;
+  font-weight: 500;
+}
 
 @media(min-width: 768px){
   #main-wrapper[data-layout="horizontal"] .sidebar-nav #sidebarnav > .sidebar-item ul{
@@ -1121,7 +1125,7 @@ tfoot input {
 .card-header,
 .modal-header {
   padding: 1rem 1.25rem;
-  background: #fafafa !important;
+  background: #cfd8dc !important;
   color: $brand-blue-dark;
   border-bottom: 1px solid $brand-border;
   font-weight: 600;
@@ -1167,19 +1171,19 @@ tfoot input {
   box-shadow: none;
 }
 
-.topbar .nav-link,
-.topbar .navbar-brand,
-.topbar .sidebartoggler,
-.topbar .nav-toggler,
-.topbar .topbartoggler,
-.topbar .nav-link .text-white,
-.topbar .navbar-brand .text-white {
-  color: $brand-ink !important;
-}
+//.topbar .nav-link,
+//.topbar .navbar-brand,
+//.topbar .sidebartoggler,
+//.topbar .nav-toggler,
+//.topbar .topbartoggler,
+//.topbar .nav-link .text-white,
+//.topbar .navbar-brand .text-white {
+//  color: $brand-ink !important;
+//}
 
-.topbar .nav-link:hover {
-  color: $brand-blue !important;
-}
+//.topbar .nav-link:hover {
+//  color: $brand-blue !important;
+//}
 
 #main-wrapper .sidebar-nav ul .sidebar-item > .sidebar-link {
   margin: .125rem .375rem;
