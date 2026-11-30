@@ -5,6 +5,7 @@ use App\Http\Controllers\Apis\Catalogs\LocationController;
 use App\Http\Controllers\Apis\Catalogs\OperatorController;
 use App\Http\Controllers\Apis\Catalogs\RoutesController;
 use App\Http\Controllers\Apis\Inventory\InventoryPartNumberController;
+use App\Http\Controllers\Apis\Verification\CountValidationController;
 use App\Http\Controllers\Apis\Verification\SearchVoucherController;
 use App\Http\Controllers\Apis\Verification\VerificationController;
 use App\Http\Controllers\Auth\LocalAuthController;
@@ -51,6 +52,12 @@ Route::withoutMiddleware(AuthorizerMiddleware::class)
                 Route::post('start-voucher', [SearchVoucherController::class, 'saveStartVerification'])->middleware('permission:verification.start-voucher')->name('start-voucher');
                 Route::post('verification', [VerificationController::class, 'saveVerification'])->middleware('permission:verification.saveverification')->name('verification');
                 Route::post('finish-voucher', [SearchVoucherController::class, 'saveFinishVerification'])->middleware('permission:verification.finish-voucher')->name('finish-voucher');
+
+                Route::post('start-count-validation', [CountValidationController::class, 'start'])->middleware('permission:verification.start-count-validation')->name('start-count-validation');
+                Route::post('verified-counts', [CountValidationController::class, 'counts'])->middleware('permission:verification.verified-counts')->name('verified-counts');
+                Route::post('save-count-validation', [CountValidationController::class, 'save'])->middleware('permission:verification.save-count-validation')->name('save-count-validation');
+                Route::post('review-required-counts', [CountValidationController::class, 'reviewRequired'])->middleware('permission:verification.review-required-counts')->name('review-required-counts');
+                Route::post('reclassify-verified-count', [CountValidationController::class, 'reclassify'])->middleware('permission:verification.reclassify-verified-count')->name('reclassify-verified-count');
 
             });
 

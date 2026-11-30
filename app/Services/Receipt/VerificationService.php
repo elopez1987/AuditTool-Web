@@ -58,7 +58,6 @@ final readonly class VerificationService
             if ($asn->statusid !== 'IP') {
                 throw new ApiBusinessRuleException('El recibo debe estar EN PROCESO para registrar producto.');
             }
-
             $candidates = array_values(array_filter(
                 $this->repository->lines((int) $asn->id, true),
                 fn (ExpectedReceiptLine $line): bool => $line->partNumberCode === $data->partNumberCode
