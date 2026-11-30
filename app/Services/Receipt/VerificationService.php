@@ -8,6 +8,7 @@ use App\Exceptions\ApiBusinessRuleException;
 use App\Exceptions\ApiEntityNotFoundException;
 use App\Models\Receipt\ReceiptAsn;
 use App\Repositories\Receipt\VerificationRepository;
+use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
@@ -85,7 +86,7 @@ final readonly class VerificationService
             }
 
             $quantity = ReceiptQuantity::decimal($data->quantity);
-            ReceiptQuantity::expected($line->quantity);
+            $this->expectedQuantity($line);
 
             if (strtoupper(trim($line->unitCode)) === 'PZ' && ! $quantity->getFractionalPart()->isZero()) {
                 throw ValidationException::withMessages(['Quantity' => ['La unidad PZ no admite cantidades fraccionadas.']]);
@@ -217,7 +218,7 @@ final readonly class VerificationService
             throw new ApiBusinessRuleException('La línea tiene clasificaciones históricas no válidas; requiere conciliación.');
         }
 
-        $expected = $line->quantity === null ? null : ReceiptQuantity::decimal($line->quantity);
+        $expected = $this->expectedQuantity($line);
         $rotary = ReceiptQuantity::decimal($totals[VerificationType::Rotary->value] ?? '0');
         $definitive = ReceiptQuantity::decimal($totals[VerificationType::Definitive->value] ?? '0');
         $total = $rotary->plus($definitive);
@@ -226,7 +227,7 @@ final readonly class VerificationService
             throw new ApiBusinessRuleException('La línea tiene cantidades históricas negativas; requiere conciliación.');
         }
 
-        if ($expected !== null && ! $expected->isNegative() && $total->isGreaterThan($expected)) {
+        if ($total->isGreaterThan($expected)) {
             throw new ApiBusinessRuleException('La línea tiene una recepción histórica excedida; requiere conciliación.');
         }
 
@@ -238,10 +239,10 @@ final readonly class VerificationService
             'BarCode' => $line->barcode,
             'UnitId' => $line->unitId,
             'UoMBase' => $line->unitCode,
-            'ExpectedTotal' => $expected === null ? null : (string) $expected,
+            'ExpectedTotal' => (string) $expected,
             'VerifiedTotal' => (string) $total,
-            'RemainingTotal' => $expected === null || $expected->isNegative() ? null : (string) $expected->minus($total),
-            'CanReceive' => $expected !== null && $expected->isGreaterThan($total) && $line->unitId !== null && $line->unitCode !== null,
+            'RemainingTotal' => (string) $expected->minus($total),
+            'CanReceive' => $expected->isGreaterThan($total) && $line->unitId !== null && $line->unitCode !== null,
             'ExpectedRotary' => $line->rotary === null ? null : (string) ReceiptQuantity::decimal($line->rotary),
             'ExpectedDefinitive' => $line->definitive === null ? null : (string) ReceiptQuantity::decimal($line->definitive),
             'VerifiedRotary' => (string) $rotary,
@@ -249,8 +250,32 @@ final readonly class VerificationService
             'RotaryVariance' => $line->rotary === null ? null : (string) $rotary->minus($line->rotary),
             'DefinitiveVariance' => $line->definitive === null ? null : (string) $definitive->minus($line->definitive),
             'ExpectedBreakdownMismatch' => $line->source === VerificationSource::StockRoute
-                && ($expected === null || $line->rotary === null || $line->definitive === null
-                    || ! $expected->isEqualTo(ReceiptQuantity::decimal($line->rotary)->plus($line->definitive))),
+                && ($line->rotary === null || $line->definitive === null
+                    || ! ReceiptQuantity::expected($line->quantity)
+                        ->isEqualTo(ReceiptQuantity::decimal($line->rotary)->plus($line->definitive))),
         ];
+    }
+
+    private function expectedQuantity(ExpectedReceiptLine $line): BigDecimal
+    {
+        ReceiptQuantity::expected($line->quantity);
+
+        if ($line->source !== VerificationSource::StockRoute) {
+            return ReceiptQuantity::expected($line->quantity);
+        }
+
+        $loaded = ReceiptQuantity::expected($line->loaded);
+        $gifts = ReceiptQuantity::expected($line->gifts);
+        $invoice = ReceiptQuantity::expected($line->invoice);
+        $creditNote = ReceiptQuantity::expected($line->creditNote);
+        $maximumReturn = $loaded->minus($gifts)->minus($invoice)->plus($creditNote);
+
+        if ($maximumReturn->isNegative()) {
+            throw ValidationException::withMessages([
+                'ExpectedLineId' => ['La línea StockRoute tiene cantidades incompatibles para determinar el máximo de devolución.'],
+            ]);
+        }
+
+        return $maximumReturn;
     }
 }

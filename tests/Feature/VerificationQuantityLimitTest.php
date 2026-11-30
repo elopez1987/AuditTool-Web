@@ -260,10 +260,61 @@ it('allows complete bidirectional reclassification without changing expected qua
     $this->assertDatabaseHas('receiptstock', ['id' => 1, 'rotary' => 6, 'definitive' => 4, 'quantity' => 10]);
 })->with(['TRP-01', 'TRP-02']);
 
-it('uses persisted quantity rather than the sum of the planned classifications', function (): void {
-    DB::table('receiptstock')->update(['quantity' => 5]);
+it('uses the FE and NC adjusted maximum rather than the planned classifications', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 10,
+        'invoice' => 5,
+        'creditnote' => 0,
+        'gifts' => 0,
+        'loaded' => 10,
+    ]);
     $this->postJson('/api/v1/verification/verification', verificationPayload(6))->assertUnprocessable();
     $this->postJson('/api/v1/verification/verification', verificationPayload(5))->assertCreated();
+});
+
+it('allows the loaded quantity when the route has no FE, NC, or gifts', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 0,
+        'creditnote' => 0,
+        'gifts' => 0,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(24))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
+});
+
+it('allows the FE and NC adjusted maximum of twenty units', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 4,
+        'creditnote' => 4,
+        'gifts' => 4,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(20))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
+});
+
+it('limits the accumulated verification to sixteen units when FE is not offset by NC', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 4,
+        'creditnote' => 0,
+        'gifts' => 4,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(16))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
 });
 
 it('receives a credit-only product with a shared limit despite zero planned classifications', function (): void {
@@ -320,7 +371,7 @@ it('requires explicit origin for an ambiguous product and maintains independent 
 
 it('persists fractional kilograms with dates lot unit and authenticated user', function (): void {
     DB::table('inventoryunitsmeasure')->where('id', 1)->update(['unitmeasureid' => 'KG']);
-    DB::table('receiptstock')->update(['quantity' => '6.5000']);
+    DB::table('receiptstock')->update(['quantity' => '6.5000', 'loaded' => '6.5000']);
     $this->postJson('/api/v1/verification/verification', [
         ...verificationPayload('3.5001'),
         'ProductionDate' => '2025-12-01', 'ExpireDate' => '2026-12-01', 'ExpireCode' => str_repeat('L', 100),
@@ -522,9 +573,9 @@ it('includes CreditNote products with their final verification balances', functi
         ->and($credit['UoMBase'])->toBe('PZ');
 });
 
-it('rejects EDI creation when a validated StockRoute rule fails', function (array $quantities, string $message): void {
+it('rejects EDI creation when a validated StockRoute rule fails', function (array $quantities, int $verifiedQuantity, string $message): void {
     DB::table('receiptstock')->update($quantities);
-    $this->postJson('/api/v1/verification/verification', verificationPayload(10))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload($verifiedQuantity))->assertCreated();
 
     $this->postJson('/api/v1/verification/finish-voucher', ['AsnId' => verificationPayload(1)['AsnId']])
         ->assertOk();
@@ -551,9 +602,9 @@ it('rejects EDI creation when a validated StockRoute rule fails', function (arra
     $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PR']);
     $this->assertDatabaseCount('edishipments', 0);
 })->with([
-    [['creditnote' => 11], 'El producto 001005 no cumple QuantityRotary + QuantityDefinitive >= QuantityCreditNote.'],
-    [['gifts' => 1], 'El producto 001005 excede la cantidad permitida para venta.'],
-    [['loaded' => 11], 'El producto 001005 no cumple la conciliación de QuantityLoaded.'],
+    [['invoice' => 11, 'creditnote' => 11], 10, 'El producto 001005 no cumple QuantityRotary + QuantityDefinitive >= QuantityCreditNote.'],
+    [['creditnote' => 2, 'gifts' => 1], 11, 'El producto 001005 excede la cantidad permitida para venta.'],
+    [['invoice' => 1, 'loaded' => 11], 10, 'El producto 001005 no cumple la conciliación de QuantityLoaded.'],
 ]);
 
 it('enforces composite line identity at database level', function (): void {
