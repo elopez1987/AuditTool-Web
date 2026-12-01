@@ -32,27 +32,15 @@
                         <div class="row">
                             <x-select2
                                     name="warehouseid"
-                                    label="Centros de distribución"
+                                    label="Bodega"
                                     :options="$warehouses"
                                     valueField="warehouseid"
                                     textField="name"
                             />
                             <div class="col-lg-2 col-md-6 col-sm-12">
                                 <div class="form-group">
-                                    <label for="shipmentid">{{ ui_label('receiptasn_shipmentid_index','Recibo') }} </label>
+                                    <label for="shipmentid">{{ ui_label('receiptasn_shipmentid_index','Vale de recepción') }} </label>
                                     <input type="text" class="form-control"  id="shipmentid" name="shipmentid">
-                                </div>
-                            </div>
-                            <div class="col-lg-2 col-md-6 col-sm-12">
-                                <div class="form-group">
-                                    <label for="oc"> {{ ui_label('receiptasn_oc_index','Orden de compra') }}  </label>
-                                    <input type="text" class="form-control"  id="oc" name="oc">
-                                </div>
-                            </div>
-                            <div class="col-lg-2 col-md-6 col-sm-12">
-                                <div class="form-group">
-                                    <label for="folionumber">{{ ui_label('receiptasn_folionumber_index','Número de folio') }}</label>
-                                    <input type="text" class="form-control"  id="folionumber" name="folionumber">
                                 </div>
                             </div>
                             <div class="col-lg-2 col-md-6 col-sm-12">

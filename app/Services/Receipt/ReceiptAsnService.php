@@ -78,7 +78,6 @@ readonly class ReceiptAsnService
             if ($receiptAsn->statusid !== self::STATUS_IN_PROCESS) {
                 throw new ApiBusinessRuleException('El recibo no se encuentra en estatus EN PROCESO.');
             }
-
             $this->verificationService->confirmFinish(
                 (int) $receiptAsn->id,
                 (bool) ($data['ConfirmShortages'] ?? false),

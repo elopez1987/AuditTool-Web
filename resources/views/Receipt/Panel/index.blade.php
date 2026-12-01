@@ -5,47 +5,52 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <form id="receipt-process-filters">
-                        <div class="row align-items-end">
-                            <div class="col-lg-3 col-md-6 col-sm-12">
-                                <div class="form-group mb-lg-0">
-                                    <label for="shipmentid">Vale de recepción</label>
-                                    <input type="text" class="form-control" id="shipmentid" name="shipmentid"
-                                           placeholder="Buscar por vale">
-                                </div>
-                            </div>
-                            <div class="col-lg-3 col-md-6 col-sm-12">
-                                <div class="form-group mb-lg-0">
-                                    <label for="operatorid">Operador</label>
-                                    <select class="form-control select2" id="operatorid" name="operatorid">
-                                        <option value="">Todos los operadores</option>
-                                        @foreach($operators as $operator)
-                                            <option value="{{ $operator->id }}">{{ $operator->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-lg-3 col-md-6 col-sm-12">
-                                <div class="form-group mb-lg-0">
-                                    <label for="providerid">Ruta</label>
-                                    <select class="form-control select2" id="providerid" name="providerid">
-                                        <option value="">Todas las rutas</option>
-                                        @foreach($providers as $provider)
-                                            <option value="{{ $provider->id }}">{{ $provider->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-lg-3 col-md-6 col-sm-12">
-                                <button class="btn btn-outline-info" type="button" id="clear-receipt-process-filters">
-                                    Limpiar filtros
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                        SEGUIMIENTO DE DESCARGA
                 </div>
                 <div class="card-body">
-                    <div class="row" id="receipt-process-cards" aria-live="polite"></div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <form id="receipt-process-filters">
+                                <div class="row align-items-end">
+                                    <div class="col-lg-3 col-md-6 col-sm-12">
+                                        <div class="form-group mb-lg-0">
+                                            <label for="shipmentid">Vale de recepción</label>
+                                            <input type="text" class="form-control" id="shipmentid" name="shipmentid"
+                                                   placeholder="Buscar por vale">
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 col-sm-12">
+                                        <div class="form-group mb-lg-0">
+                                            <label for="operatorid">Operador</label>
+                                            <select class="form-control select2" id="operatorid" name="operatorid">
+                                                <option value="">Todos los operadores</option>
+                                                @foreach($operators as $operator)
+                                                    <option value="{{ $operator->id }}">{{ $operator->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 col-sm-12">
+                                        <div class="form-group mb-lg-0">
+                                            <label for="providerid">Ruta</label>
+                                            <select class="form-control select2" id="providerid" name="providerid">
+                                                <option value="">Todas las rutas</option>
+                                                @foreach($providers as $provider)
+                                                    <option value="{{ $provider->id }}">{{ $provider->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 col-sm-12">
+                                        <button class="btn btn-outline-info" type="button" id="clear-receipt-process-filters">
+                                            Limpiar filtros
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="row mt-4" id="receipt-process-cards" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -143,7 +148,7 @@
                                             <p class="text-muted text-uppercase font-12 mb-1">Vale de recepción</p>
                                             <h5 class="mb-0 font-weight-bold">${escapeHtml(receiptProcess.shipmentid)}</h5>
                                         </div>
-                                        <span class="badge badge-${progressColor}">${escapeHtml(receiptProcess.status)}</span>
+                                        <span class="badge badge-${progressColor} font-12">${escapeHtml(receiptProcess.status)}</span>
                                     </div>
 
                                     <div class="receipt-process-details mb-3">

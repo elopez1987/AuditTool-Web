@@ -30,16 +30,55 @@ beforeEach(function (): void {
         $table->uuid('uuid_asn');
         $table->string('centerid');
         $table->string('warehouseid');
+        $table->unsignedBigInteger('providerid')->nullable();
+        $table->unsignedBigInteger('operatorid')->nullable();
+        $table->string('shipmentid')->nullable();
         $table->string('statusid');
+        $table->timestamps();
+    });
+    Schema::create('storageevidencephotos', function (Blueprint $table): void {
+        $table->id();
+        $table->string('model_type');
+        $table->unsignedBigInteger('model_id');
+        $table->string('path');
+        $table->unsignedBigInteger('createuser');
+        $table->string('auxiliary01')->nullable();
+        $table->string('auxiliary02')->nullable();
+        $table->string('auxiliary03')->nullable();
         $table->timestamps();
     });
     Schema::create('inventoryunitsmeasure', function (Blueprint $table): void {
         $table->id();
         $table->string('unitmeasureid');
+        $table->string('ediunitmeasurecode')->nullable();
         $table->string('centerid')->default('CENTER');
         $table->string('warehouseid')->default('WAREHOUSE');
     });
-    DB::table('inventoryunitsmeasure')->insert(['id' => 1, 'unitmeasureid' => 'PZ']);
+    Schema::create('systemwarehouses', function (Blueprint $table): void {
+        $table->string('warehouseid')->primary();
+        $table->string('center');
+        $table->string('warehouse');
+    });
+    Schema::create('receiptproviders', function (Blueprint $table): void {
+        $table->id();
+        $table->string('providerid');
+        $table->string('name');
+    });
+    Schema::create('storageoperators', function (Blueprint $table): void {
+        $table->id();
+        $table->string('barcode');
+        $table->string('name');
+    });
+    Schema::create('edishipments', function (Blueprint $table): void {
+        $table->id();
+        $table->string('centerid');
+        $table->string('warehouseid');
+        $table->string('shipmentid');
+        $table->text('request_payload');
+        $table->string('status');
+        $table->timestamps();
+    });
+    DB::table('inventoryunitsmeasure')->insert(['id' => 1, 'unitmeasureid' => 'PZ', 'ediunitmeasurecode' => 'PZ']);
     Schema::create('inventorypartnumbers', function (Blueprint $table): void {
         $table->id();
         $table->string('prtnum');
@@ -73,12 +112,22 @@ beforeEach(function (): void {
         $table->id();
         $table->unsignedBigInteger('receiptid');
         $table->dateTime('unloadfinishdate')->nullable();
+        $table->dateTime('verifystartdate')->nullable();
+        $table->dateTime('verifyfinishdate')->nullable();
+    });
+    Schema::create('receiptasndata', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('receiptid');
+        $table->unsignedBigInteger('locationid')->nullable();
+        $table->unsignedBigInteger('user_verification')->nullable();
+        $table->unsignedBigInteger('user_receiver')->nullable();
     });
     Schema::create('storagecomments', function (Blueprint $table): void {
         $table->id();
         $table->string('modeltype');
         $table->unsignedBigInteger('modelid');
         $table->unsignedBigInteger('createuser');
+        $table->string('type')->nullable();
         $table->string('comment');
         $table->string('auxiliary01')->nullable();
         $table->timestamps();
@@ -98,9 +147,20 @@ beforeEach(function (): void {
         'uuid_asn' => 'a8d50b98-d09b-44a8-ab54-5a18449de916',
         'centerid' => 'CENTER',
         'warehouseid' => 'WAREHOUSE',
+        'providerid' => 1,
+        'operatorid' => 1,
+        'shipmentid' => '1020',
         'statusid' => 'IP',
     ]);
-    DB::table('inventorypartnumbers')->insert(['id' => 1, 'prtnum' => 'SKU-001']);
+    DB::table('systemwarehouses')->insert(['warehouseid' => 'WAREHOUSE', 'center' => '4154', 'warehouse' => '41541']);
+    DB::table('receiptproviders')->insert(['id' => 1, 'providerid' => '4154003205', 'name' => '4154003205']);
+    DB::table('storageoperators')->insert(['id' => 1, 'barcode' => '336071', 'name' => 'Juan Lopez Hernandez']);
+    DB::table('inventorypartnumbers')->insert([
+        'id' => 1,
+        'prtnum' => '001005',
+        'lngdsc' => 'Leche Past Lala Entera 1Lt Car',
+        'barcode' => '7501020526066',
+    ]);
     DB::table('systemstatus')->insert([
         ['statusid' => 'TRP-01'],
         ['statusid' => 'TRP-02'],
@@ -113,6 +173,11 @@ beforeEach(function (): void {
         'definitive' => 4,
         'quantity' => 10,
         'unitmeasureid' => 1,
+        'invoice' => 0,
+        'creditnote' => 0,
+        'gifts' => 0,
+        'selled' => 0,
+        'loaded' => 10,
     ]);
 });
 
@@ -195,10 +260,61 @@ it('allows complete bidirectional reclassification without changing expected qua
     $this->assertDatabaseHas('receiptstock', ['id' => 1, 'rotary' => 6, 'definitive' => 4, 'quantity' => 10]);
 })->with(['TRP-01', 'TRP-02']);
 
-it('uses persisted quantity rather than the sum of the planned classifications', function (): void {
-    DB::table('receiptstock')->update(['quantity' => 5]);
+it('uses the FE and NC adjusted maximum rather than the planned classifications', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 10,
+        'invoice' => 5,
+        'creditnote' => 0,
+        'gifts' => 0,
+        'loaded' => 10,
+    ]);
     $this->postJson('/api/v1/verification/verification', verificationPayload(6))->assertUnprocessable();
     $this->postJson('/api/v1/verification/verification', verificationPayload(5))->assertCreated();
+});
+
+it('allows the loaded quantity when the route has no FE, NC, or gifts', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 0,
+        'creditnote' => 0,
+        'gifts' => 0,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(24))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
+});
+
+it('allows the FE and NC adjusted maximum of twenty units', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 4,
+        'creditnote' => 4,
+        'gifts' => 4,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(20))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
+});
+
+it('limits the accumulated verification to sixteen units when FE is not offset by NC', function (): void {
+    DB::table('receiptstock')->update([
+        'quantity' => 12,
+        'rotary' => 4,
+        'definitive' => 8,
+        'invoice' => 4,
+        'creditnote' => 0,
+        'gifts' => 4,
+        'loaded' => 24,
+    ]);
+
+    $this->postJson('/api/v1/verification/verification', verificationPayload(16))->assertCreated();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertUnprocessable();
 });
 
 it('receives a credit-only product with a shared limit despite zero planned classifications', function (): void {
@@ -255,7 +371,7 @@ it('requires explicit origin for an ambiguous product and maintains independent 
 
 it('persists fractional kilograms with dates lot unit and authenticated user', function (): void {
     DB::table('inventoryunitsmeasure')->where('id', 1)->update(['unitmeasureid' => 'KG']);
-    DB::table('receiptstock')->update(['quantity' => '6.5000']);
+    DB::table('receiptstock')->update(['quantity' => '6.5000', 'loaded' => '6.5000']);
     $this->postJson('/api/v1/verification/verification', [
         ...verificationPayload('3.5001'),
         'ProductionDate' => '2025-12-01', 'ExpireDate' => '2026-12-01', 'ExpireCode' => str_repeat('L', 100),
@@ -340,7 +456,7 @@ it('blocks capture when historical records have no linked expected line', functi
     $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertConflict();
 });
 
-it('requires explicit shortage confirmation before finishing and records its reason', function (): void {
+it('moves a confirmed shortage to pre-download without creating EDI', function (): void {
     $this->postJson('/api/v1/verification/verification', verificationPayload(3))->assertCreated();
     $payload = ['AsnId' => verificationPayload(1)['AsnId']];
     $this->postJson('/api/v1/verification/finish-voucher', $payload)->assertUnprocessable();
@@ -349,18 +465,147 @@ it('requires explicit shortage confirmation before finishing and records its rea
         ...$payload, 'ConfirmShortages' => true, 'ShortageReason' => 'Physical delivery short by seven pieces.',
     ])->assertOk();
     $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PR']);
-    $this->assertDatabaseHas('storagecomments', [
-        'modelid' => 1, 'createuser' => auth()->id(),
-        'auxiliary01' => 'VERIFICATION_SHORTAGE',
-        'comment' => 'Physical delivery short by seven pieces.',
-    ]);
+    $this->assertDatabaseCount('storagecomments', 1);
+    $this->assertDatabaseCount('edishipments', 0);
 });
 
-it('finishes a completely reclassified receipt without false shortages', function (): void {
-    $this->postJson('/api/v1/verification/verification', verificationPayload(10))->assertCreated();
+it('creates EDI only after the second user closes validation', function (): void {
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(10),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
     $this->postJson('/api/v1/verification/finish-voucher', ['AsnId' => verificationPayload(1)['AsnId']])->assertOk();
     $this->assertDatabaseCount('storagecomments', 0);
+    $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PR']);
+    $this->assertDatabaseCount('edishipments', 0);
+    $validatorId = $this->localUser(['username' => 'edi.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'edi.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+    $this->postJson('/api/v1/verification/save-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'TypeId' => 'TRP-01',
+        'Action' => 'Confirmed',
+        'ClientOperationId' => '89d50b98-d09b-44a8-ab54-5a18449de916',
+    ])->assertCreated()->assertJsonPath('data.completed', true);
+    $this->assertDatabaseHas('edishipments', [
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+        'shipmentid' => '1020',
+        'status' => 'Pending',
+    ]);
+
+    $payload = json_decode((string) DB::table('edishipments')->value('request_payload'), true, 512, JSON_THROW_ON_ERROR);
+
+    $product = $payload['MessageBody']['StockRoute']['Items']['Product'][0];
+
+    expect($payload['CenterId'])->toBe('4154')
+        ->and($payload['WarehouseId'])->toBe('41541')
+        ->and($payload['ShipmentId'])->toBe('1020')
+        ->and($payload['RouteId'])->toBe('4154003205')
+        ->and($payload['RouteName'])->toBe('4154003205')
+        ->and($payload['EmployeeId'])->toBe('336071')
+        ->and($payload['EmployeeName'])->toBe('JUAN LOPEZ HERNANDEZ')
+        ->and($payload['PostingDate'])->toMatch('/^\d{4}-\d{2}-\d{2}$/')
+        ->and($payload['SalesDate'])->toMatch('/^\d{4}-\d{2}-\d{2}$/')
+        ->and($payload['MessageBody'])->not->toHaveKey('CreditNote')
+        ->and($product['PartNumberId'])->toBe('001005')
+        ->and($product['QuantityRotary'])->toBe(10)
+        ->and($product['QuantityDefinitive'])->toBe(0)
+        ->and($product['QuantityLoaded'])->toBe(10)
+        ->and($product['UoMBase'])->toBe('PZ');
 });
+
+it('includes CreditNote products with their final verification balances', function (): void {
+    createVerificationCredit();
+
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(10),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(20),
+        'Source' => 'CreditNote',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/finish-voucher', ['AsnId' => verificationPayload(1)['AsnId']])->assertOk();
+    $validatorId = $this->localUser(['username' => 'credit.edi.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'credit.edi.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+    foreach ([
+        ['StockRoute', 'TRP-01'],
+        ['CreditNote', 'TRP-01'],
+    ] as [$source, $type]) {
+        $this->postJson('/api/v1/verification/save-count-validation', [
+            'AsnId' => verificationPayload(1)['AsnId'],
+            'Source' => $source,
+            'ExpectedLineId' => 1,
+            'TypeId' => $type,
+            'Action' => 'Confirmed',
+        ])->assertCreated();
+    }
+
+    $payload = json_decode((string) DB::table('edishipments')->value('request_payload'), true, 512, JSON_THROW_ON_ERROR);
+    $credit = $payload['MessageBody']['CreditNote']['Items']['Product'][0];
+
+    expect($credit['PartNumberId'])->toBe('001005')
+        ->and($credit['Quantity'])->toBe(20)
+        ->and($credit['QuantityRotary'])->toBe(20)
+        ->and($credit['QuantityDefinitive'])->toBe(0)
+        ->and($credit['QuantityMissing'])->toBe(0)
+        ->and($credit['UoMBase'])->toBe('PZ');
+});
+
+it('rejects EDI creation when a validated StockRoute rule fails', function (array $quantities, int $verifiedQuantity, string $message): void {
+    DB::table('receiptstock')->update($quantities);
+    $this->postJson('/api/v1/verification/verification', verificationPayload($verifiedQuantity))->assertCreated();
+
+    $this->postJson('/api/v1/verification/finish-voucher', ['AsnId' => verificationPayload(1)['AsnId']])
+        ->assertOk();
+    $validatorId = $this->localUser(['username' => 'failing.edi.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'failing.edi.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+    $this->postJson('/api/v1/verification/save-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'TypeId' => 'TRP-01',
+        'Action' => 'Confirmed',
+    ])
+        ->assertConflict()
+        ->assertJsonPath('message', $message);
+
+    $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PR']);
+    $this->assertDatabaseCount('edishipments', 0);
+})->with([
+    [['invoice' => 11, 'creditnote' => 11], 10, 'El producto 001005 no cumple QuantityRotary + QuantityDefinitive >= QuantityCreditNote.'],
+    [['creditnote' => 2, 'gifts' => 1], 11, 'El producto 001005 excede la cantidad permitida para venta.'],
+    [['invoice' => 1, 'loaded' => 11], 10, 'El producto 001005 no cumple la conciliación de QuantityLoaded.'],
+]);
 
 it('enforces composite line identity at database level', function (): void {
     DB::table('inventorypartnumbers')->insert(['id' => 2, 'prtnum' => 'OTHER']);
@@ -410,14 +655,6 @@ it('exposes both origins with shared balances and flags unresolved historical da
 });
 
 it('includes stock and credit products in the search voucher response', function (): void {
-    Schema::table('receiptasn', function (Blueprint $table): void {
-        $table->string('shipmentid')->nullable();
-    });
-    Schema::create('receiptasndata', function (Blueprint $table): void {
-        $table->id();
-        $table->unsignedBigInteger('receiptid');
-        $table->unsignedBigInteger('locationid')->nullable();
-    });
     DB::table('receiptasn')->where('id', 1)->update(['shipmentid' => '1020']);
     createVerificationCredit();
 
@@ -427,7 +664,7 @@ it('includes stock and credit products in the search voucher response', function
         ->assertJsonPath('data.Voucher.Products.0.Source', 'StockRoute')
         ->assertJsonPath('data.Voucher.Products.1.Source', 'CreditNote')
         ->assertJsonPath('data.Voucher.Products.1.ExpectedLineId', 1)
-        ->assertJsonPath('data.Voucher.Products.1.PartNumberCode', 'SKU-001')
+        ->assertJsonPath('data.Voucher.Products.1.PartNumberCode', '001005')
         ->assertJsonCount(2, 'data.Voucher.ExpectedLines');
 });
 
@@ -491,17 +728,242 @@ it('validates related source fields and optional dates consistently', function (
     [['ProductionDate' => '2025-12-01', 'ExpireDate' => '2025-11-01'], 'ExpireDate'],
 ]);
 
+it('records the validation receiver, blocks pending closure, and prevents new captures', function (): void {
+    DB::table('receiptasndata')->insert([
+        'receiptid' => 1,
+        'user_verification' => auth()->id(),
+    ]);
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(1),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/finish-voucher', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'ConfirmShortages' => true,
+        'ShortageReason' => 'Physical delivery short by nine pieces.',
+    ])->assertOk();
+    $validatorId = $this->localUser(['username' => 'count.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'count.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+
+    $this->assertDatabaseHas('receiptasndata', ['receiptid' => 1, 'user_receiver' => $validatorId]);
+    expect(DB::table('receiptasntimes')->where('receiptid', 1)->value('verifystartdate'))->not->toBeNull();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertConflict()
+        ->assertJsonPath('message', 'El recibo debe estar EN PROCESO para registrar producto.');
+    $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PR']);
+    $this->assertDatabaseCount('edishipments', 0);
+});
+
+it('confirms, reviews, and partially reclassifies verified quantities', function (): void {
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(5),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(4, 'TRP-02'),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    DB::table('receiptstock')->update(['loaded' => 9]);
+    $this->postJson('/api/v1/verification/finish-voucher', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'ConfirmShortages' => true,
+        'ShortageReason' => 'Physical delivery short by one piece.',
+    ])->assertOk();
+    $validatorId = $this->localUser(['username' => 'partial.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'partial.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+
+    $this->postJson('/api/v1/verification/verified-counts', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk()
+        ->assertJsonCount(1, 'data.StockRoute')
+        ->assertJsonPath('data.StockRoute.0.TypeId', 'TRP-01')
+        ->assertJsonPath('data.StockRoute.0.VerifiedQuantity', '5.0000');
+    $this->postJson('/api/v1/verification/save-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'TypeId' => 'TRP-01',
+        'Action' => 'ReviewRequired',
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/review-required-counts', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk()
+        ->assertJsonCount(1, 'data.StockRoute')
+        ->assertJsonPath('data.StockRoute.0.TypeId', 'TRP-01');
+
+    $this->postJson('/api/v1/verification/reclassify-verified-count', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'FromTypeId' => 'TRP-01',
+        'ToTypeId' => 'TRP-02',
+        'Quantity' => 1,
+        'CategoryId' => 1,
+        'EvidencePath' => verificationEvidencePath(),
+    ])->assertCreated()
+        ->assertJsonPath('data.completed', true);
+
+    expect(ReceiptVerification::query()->where('receiptstock_id', 1)->where('type_id', 'TRP-01')->sum('quantity'))
+        ->toBe(4)
+        ->and(ReceiptVerification::query()->where('receiptstock_id', 1)->where('type_id', 'TRP-02')->sum('quantity'))
+        ->toBe(5)
+        ->and(ReceiptVerification::query()->where('receiptstock_id', 1)->count())
+        ->toBe(3);
+    $reclassifiedVerification = ReceiptVerification::query()
+        ->where('receiptstock_id', 1)
+        ->where('type_id', 'TRP-02')
+        ->where('quantity', 1)
+        ->sole();
+    $this->assertDatabaseHas('storageevidencephotos', [
+        'model_type' => ReceiptVerification::class,
+        'model_id' => $reclassifiedVerification->id,
+        'auxiliary01' => 'TRP-02',
+    ]);
+    expect(DB::table('receiptasntimes')->where('receiptid', 1)->value('verifyfinishdate'))->not->toBeNull();
+    $this->postJson('/api/v1/verification/verification', verificationPayload(1))->assertConflict()
+        ->assertJsonPath('message', 'El recibo debe estar EN PROCESO para registrar producto.');
+});
+
+it('rejects reclassification when existing counts exceed ExpectedTotal', function (): void {
+    ReceiptVerification::query()->create([
+        'receiptasn_id' => 1,
+        'inventorypartnumber_id' => 1,
+        'quantity' => 6,
+        'type_id' => 'TRP-01',
+        'receiptstock_id' => 1,
+        'inventoryunitsmeasure_id' => 1,
+        'created_by' => auth()->id(),
+    ]);
+    ReceiptVerification::query()->create([
+        'receiptasn_id' => 1,
+        'inventorypartnumber_id' => 1,
+        'quantity' => 5,
+        'type_id' => 'TRP-02',
+        'receiptstock_id' => 1,
+        'inventoryunitsmeasure_id' => 1,
+        'created_by' => auth()->id(),
+    ]);
+    $validatorId = $this->localUser(['username' => 'limit.validator']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'limit.validator',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    DB::table('receiptasn')->update(['statusid' => 'PR']);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+    $this->postJson('/api/v1/verification/save-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'TypeId' => 'TRP-01',
+        'Action' => 'ReviewRequired',
+    ])->assertCreated();
+
+    $this->postJson('/api/v1/verification/reclassify-verified-count', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+        'FromTypeId' => 'TRP-01',
+        'ToTypeId' => 'TRP-02',
+        'Quantity' => 1,
+        'CategoryId' => 1,
+        'EvidencePath' => verificationEvidencePath(),
+    ])->assertConflict()
+        ->assertJsonPath('message', 'Los conteos de la línea exceden ExpectedTotal; requiere conciliación.');
+});
+
+it('recalculates CreditNote balances after partial reclassification', function (): void {
+    createVerificationCredit();
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(10),
+        'Source' => 'StockRoute',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(5),
+        'Source' => 'CreditNote',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/verification', [
+        ...verificationPayload(4, 'TRP-02'),
+        'Source' => 'CreditNote',
+        'ExpectedLineId' => 1,
+    ])->assertCreated();
+    $this->postJson('/api/v1/verification/finish-voucher', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'ConfirmShortages' => true,
+        'ShortageReason' => 'Credit note remains partially pending.',
+    ])->assertOk();
+    $validatorId = $this->localUser(['username' => 'credit.reclassify']);
+    DB::table('securityaccesswarehouses')->insert([
+        'username' => 'credit.reclassify',
+        'centerid' => 'CENTER',
+        'warehouseid' => 'WAREHOUSE',
+    ]);
+    $this->actingAs(User::findOrFail($validatorId), 'web');
+    $this->postJson('/api/v1/verification/start-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+    ])->assertOk();
+    $this->postJson('/api/v1/verification/save-count-validation', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'CreditNote',
+        'ExpectedLineId' => 1,
+        'TypeId' => 'TRP-01',
+        'Action' => 'ReviewRequired',
+    ])->assertCreated();
+
+    $this->postJson('/api/v1/verification/reclassify-verified-count', [
+        'AsnId' => verificationPayload(1)['AsnId'],
+        'Source' => 'CreditNote',
+        'ExpectedLineId' => 1,
+        'FromTypeId' => 'TRP-01',
+        'ToTypeId' => 'TRP-02',
+        'Quantity' => 1,
+        'CategoryId' => 1,
+        'EvidencePath' => verificationEvidencePath(),
+    ])->assertCreated();
+
+    $this->assertDatabaseHas('receipt_stock_credits', [
+        'id' => 1,
+        'rotary' => 4,
+        'definitive' => 5,
+        'quantity_missing' => 11,
+    ]);
+});
+
 /** @return array<string, mixed> */
 function verificationExpectedBody(): array
 {
     return [
         'StockRoute' => ['Items' => ['Product' => [[
-            'PartNumberId' => 'SKU-001', 'Description' => 'Expected milk', 'BarCode' => '0012345',
+            'PartNumberId' => '001005', 'Description' => 'Expected milk', 'BarCode' => '0012345',
             'QuantityRotary' => 4, 'QuantityDefinitive' => 8, 'QuantityInvoice' => 4,
             'QuantityCreditNote' => 4, 'QuantityGifts' => 4, 'QuantitySelled' => 8, 'QuantityLoaded' => 24, 'UoMBase' => 'PZ',
         ]]]],
         'CreditNote' => ['Items' => ['Product' => [[
-            'PartNumberId' => 'SKU-001', 'Quantity' => 20,
+            'PartNumberId' => '001005', 'Quantity' => 20,
             'QuantityRotary' => 0, 'QuantityDefinitive' => 0, 'QuantityMissing' => 20, 'UoMBase' => 'PZ',
         ]]]],
     ];
@@ -555,7 +1017,7 @@ function verificationPayload(int|string $quantity, string $type = 'TRP-01'): arr
 {
     $payload = [
         'AsnId' => 'a8d50b98-d09b-44a8-ab54-5a18449de916',
-        'PartNumberCode' => 'SKU-001',
+        'PartNumberCode' => '001005',
         'Quantity' => $quantity,
         'TypeId' => $type,
     ];

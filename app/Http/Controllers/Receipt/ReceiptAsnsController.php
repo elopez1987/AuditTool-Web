@@ -45,6 +45,15 @@ class ReceiptAsnsController extends BaseController
             ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description',
                 'warehouse:warehouseid,name', 'provider:id,providerid,name', 'operator:id,name',
             ])
+            ->when($request->input('shipmentid'), function ($query, $shipmentid) {
+                $query->where('receiptasn.shipmentid', $shipmentid);
+            })
+            ->when($request->input('warehouseid'), function ($query, $warehouseid) {
+                $query->where('receiptasn.warehouseid', $warehouseid);
+            })
+            ->when($request->input('statusid'), function ($query, $statusid) {
+                $query->where('receiptasn.statusid', $statusid);
+            })
             ->select([
                 'receiptasn.id',
                 'receiptasn.uuid_asn',

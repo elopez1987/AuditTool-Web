@@ -15,8 +15,6 @@
             url: 'getDataAsns',
             data: function (d) {
                 d.shipmentid = $('input[name=shipmentid]').val();
-                d.oc = $('input[name=oc]').val();
-                d.folionumber = $('input[name=folionumber]').val();
                 d.statusid = $('select[name=statusid]').val();
                 d.warehouseid = $('select[name=warehouseid]').val();
             }
