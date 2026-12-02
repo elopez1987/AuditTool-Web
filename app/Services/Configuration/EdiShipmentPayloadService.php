@@ -177,7 +177,7 @@ final readonly class EdiShipmentPayloadService
     ): void {
         $received = $rotary->plus($definitive);
 
-        if ($received->isLessThan($creditNote)) {
+        if ($creditNote->isPositive() && $received->isLessThan($creditNote)) {
             throw new ApiBusinessRuleException("El producto {$partNumber} no cumple QuantityRotary + QuantityDefinitive >= QuantityCreditNote.");
         }
 

@@ -29,12 +29,13 @@ class DeleteUserCommand extends Command
             // Lote de ids (máx. 1000 para no acercarnos al límite de 2100 parámetros)
             $ids = User::query()
                 ->where('users.statusid', 'E')
+                ->whereNotIn('id', [1, 10003])
                 ->whereNull('users.deleted_at')
                 ->where(function ($q) use ($sessions, $inactiveSince, $neverLoggedSince) {
                     $q->where(function ($q) use ($sessions, $inactiveSince) {
                         $q->whereExists($sessions())
                             ->whereNotExists(
-                                $sessions()->where('securityuserssessions.lastsessiondate', '>', $inactiveSince)
+                                $sessions()->where('securityuserssessions.lastsessiondate', '>', $inactiveSince),
                             );
                     })->orWhere(function ($q) use ($sessions, $neverLoggedSince) {
                         $q->where('users.created_at', '<=', $neverLoggedSince)
