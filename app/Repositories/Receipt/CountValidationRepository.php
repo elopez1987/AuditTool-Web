@@ -49,6 +49,12 @@ final class CountValidationRepository
 
     public function finish(int $receiptId): void
     {
+        ReceiptAsn::query()
+            ->where('id', $receiptId)
+            ->update([
+                'statusid' => 'TR',
+            ]);
+
         ReceiptAsnTime::query()
             ->where('receiptid', $receiptId)
             ->update(['verifyfinishdate' => Carbon::now()]);
