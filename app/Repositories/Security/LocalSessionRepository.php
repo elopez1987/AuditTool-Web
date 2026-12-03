@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repositories\Security;
 
 use App\Models\Security\LocalTokenMetadata;
+use App\Models\Security\Users\SecurityUsersSession;
+use App\User;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Laravel\Passport\RefreshToken;
@@ -25,6 +27,15 @@ final class LocalSessionRepository
     public function metadata(string $tokenId): ?LocalTokenMetadata
     {
         return LocalTokenMetadata::query()->where('token_id', $tokenId)->first();
+    }
+
+    public function updateLastSesion(User $user): void
+    {
+        SecurityUsersSession::query()
+            ->where('username', $user->username)
+            ->update([
+                'lastsessiondate' => now(),
+            ]);
     }
 
     /** @param array<string, mixed> $attributes */

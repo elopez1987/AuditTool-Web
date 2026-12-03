@@ -10,15 +10,15 @@ use App\Repositories\Security\LocalLoginRepository;
 use App\Repositories\Security\LocalSessionRepository;
 use Illuminate\Database\DatabaseManager;
 
-final class LocalLoginService
+final readonly class LocalLoginService
 {
     public function __construct(
-        private readonly LocalPassportTokenService $tokens,
-        private readonly LocalLoginRepository $users,
-        private readonly DatabaseManager $database,
-        private readonly LocalSessionService $sessions,
-        private readonly LocalRefreshTokenDecoder $decoder,
-        private readonly LocalSessionRepository $sessionRecords,
+        private LocalPassportTokenService $tokens,
+        private LocalLoginRepository $users,
+        private DatabaseManager $database,
+        private LocalSessionService $sessions,
+        private LocalRefreshTokenDecoder $decoder,
+        private LocalSessionRepository $sessionRecords,
     ) {}
 
     /**
