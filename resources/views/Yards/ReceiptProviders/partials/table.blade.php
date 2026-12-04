@@ -20,16 +20,19 @@
         },
         "columns": [
             {data: 'center.description', name: 'center.description'},
-            {data: 'warehouse.name', name: 'warehouse.name'},
             {data: 'name'},
             {data: 'providerid'},
             {
                 data: 'status.name', name: 'status.name',
-                createdCell: function (td, cellData, rowData) {
-                    $(td).css({
-                        'background-color': (rowData.status.auxiliary01),
-                        'color': 'black'
-                    });
+                render: function (data, type, row) {
+                    if (type !== 'display') return data;
+                    return '<span style="' +
+                        'background-color:' + row.status.auxiliary01 + ';' +
+                        'color:black;' +
+                        'padding:2px 8px;' +
+                        'border-radius:4px;' +
+                        'display:inline-block;' +
+                        '">' + data + '</span>';
                 }
             },
             {data: 'btn'},
@@ -40,7 +43,6 @@
             {"width": "250px", "targets": 2},
             {"width": "120px", "targets": 3},
             {"width": "120px", "targets": 4},
-            {"width": "120px", "targets": 5},
         ],
 
         "dom": '<"row mb-3"<"col-sm-4"B><"col-sm-4 d-flex justify-content-center"l><"col-sm-4 d-flex justify-content-end"f>>rt<"row"<"col-sm-5"i><"col-sm-7"p>>',

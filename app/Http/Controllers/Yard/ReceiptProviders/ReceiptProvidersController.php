@@ -21,13 +21,12 @@ class ReceiptProvidersController extends BaseController
     public function getDataProviders(Request $request)
     {
         $data = ReceiptProvider::controlAccessUser()
-            ->with(['status:statusid,name', 'center:centerid,description,name', 'warehouse:warehouseid,name'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,description,name'])
             ->Name($request->input('name'))
             ->Warehouse($request->input('warehouseid'))
             ->select([
                 'receiptproviders.id',
                 'receiptproviders.centerid',
-                'receiptproviders.warehouseid',
                 'receiptproviders.name',
                 'receiptproviders.providerid',
                 'receiptproviders.statusid',

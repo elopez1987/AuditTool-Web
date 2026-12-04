@@ -45,11 +45,9 @@ class InventoryStockCategory extends Model
 
     public static function controlAccessUser()
     {
-        $warehouses = SecurityAccessWarehouse::Warehouses();
         $centers = SecurityAccessWarehouse::Centers();
 
-        return static::whereIn('inventorystockcategories.warehouseid', $warehouses)
-            ->whereIn('inventorystockcategories.centerid', $centers);
+        return static::whereIn('inventorystockcategories.centerid', $centers);
     }
 
     public function getActivitylogOptions(): LogOptions

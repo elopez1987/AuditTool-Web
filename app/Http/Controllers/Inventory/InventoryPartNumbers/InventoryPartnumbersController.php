@@ -25,8 +25,7 @@ class InventoryPartnumbersController extends BaseController
     public function getDataInventoryNumbers(Request $request)
     {
         $data = InventoryPartnumber::controlAccessUser()
-            ->with(['status:statusid,name', 'center:centerid,name,description',
-                'warehouse:warehouseid,name', 'category01:id,description', 'category02:id,description'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description'])
             ->PartNumber($request->get('prtnum'))
             ->Status($request->get('statusid'));
 
