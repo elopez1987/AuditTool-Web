@@ -114,5 +114,10 @@
         "install-pre-commit-hook": [
             "./install-git-hooks.sh"
         ]
-    }
+    },
+    "repositories": [{
+        "name": "1msg",
+        "type": "vcs",
+        "url": "https://github.com/1msg/1msg-sdk-php"
+    }]
 }

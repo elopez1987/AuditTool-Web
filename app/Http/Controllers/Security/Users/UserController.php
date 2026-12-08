@@ -10,6 +10,7 @@ use App\Traits\Web\Security\QueryUser;
 use App\User;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
@@ -63,12 +64,18 @@ class UserController extends BaseController
             $user->syncRoles([$request['role_id']]);
             DB::commit();
 
-            return Redirect::back()->with(session()->flash('success', 'Datos agregados correctamente!!'));
+            return redirect('securityusers/'.$user->uuiduser.'/edit');
         } catch (Exception $e) {
-            $error = $e->getMessage();
+            Log::error('Error al procesar la solicitud', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'user_id' => Auth::id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             DB::rollback();
 
-            return Redirect::back()->withInput()->with(session()->flash('success', 'No se pudieron guardar los datos!!'.$error));
+            return Redirect::back()->withInput()->with(session()->flash('success', 'No se pudieron guardar los datos!!'));
         }
 
     }
