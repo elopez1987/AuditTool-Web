@@ -43,13 +43,12 @@
                             <table width="100%" id="table-units" class="table table-bordered  table-condensed">
                                 <thead>
                                 <tr>
-                                    <th class="bg-inverse text-white">C.Distribución</th>
-                                    <th class="bg-inverse text-white">Bodega</th>
-                                    <th class="bg-inverse text-white">Unidad</th>
-                                    <th class="bg-inverse text-white">Descripción</th>
-                                    <th class="bg-inverse text-white">Código EDI</th>
-                                    <th class="bg-inverse text-white">Estatus</th>
-                                    <th class="bg-inverse text-white">Opciones</th>
+                                    <th>C.Distribución</th>
+                                    <th>Descripción</th>
+                                    <th>Unidad</th>
+                                    <th>Código EDI</th>
+                                    <th>Estatus</th>
+                                    <th>Opciones</th>
                                 </tr>
                                 </thead>
                             </table>

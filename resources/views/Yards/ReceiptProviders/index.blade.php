@@ -50,15 +50,14 @@
 
                     <div class="row">
                         <div class="col-lg-12">
-                            <table id="table-providers" width="100%" class="table table-bordered  table-condensed">
+                            <table id="table-providers" width="100%" class="table table-bordered  table-condensed table-striped">
                                 <thead>
                                 <tr>
-                                    <th class="bg-inverse text-white">C.Distribución</th>
-                                    <th class="bg-inverse text-white">Bodega</th>
-                                    <th class="bg-inverse text-white">Nombre</th>
-                                    <th class="bg-inverse text-white">Clave</th>
-                                    <th class="bg-inverse text-white">Estatus</th>
-                                    <th class="bg-inverse text-white">Opciones</th>
+                                    <th>C.Distribución</th>
+                                    <th>Nombre</th>
+                                    <th>Clave</th>
+                                    <th>Estatus</th>
+                                    <th>Opciones</th>
                                 </tr>
                                 </thead>
                             </table>

@@ -15,6 +15,11 @@ class ReceiptProvider extends Model
 {
     use LogsActivity;
 
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logFillable();
+    }
+
     protected $table = 'receiptproviders';
 
     protected $dateFormat = 'Y-m-d H:i:s';
@@ -35,21 +40,15 @@ class ReceiptProvider extends Model
         'schemaid' => 'STS',
     ];
 
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logFillable();
-    }
-
     public static function controlAccessUser()
     {
-        $warehouses = SecurityAccessWarehouse::Warehouses();
+        //        $warehouses = SecurityAccessWarehouse::Warehouses();
         $centers = SecurityAccessWarehouse::Centers();
 
-        return ReceiptProvider::whereIn('receiptproviders.warehouseid', $warehouses)
-            ->whereIn('receiptproviders.centerid', $centers);
+        return ReceiptProvider::whereIn('receiptproviders.centerid', $centers);
     }
 
-    public function center()
+    public function center(): BelongsTo
     {
         return $this->belongsTo(SystemCenterDistribution::class, 'centerid');
     }
@@ -64,21 +63,21 @@ class ReceiptProvider extends Model
         return $this->belongsTo(SystemStatus::class, 'statusid', 'statusid');
     }
 
-    public function scopeName($query, $name)
+    public function scopeName($query, $name): void
     {
         if (trim($name) != '') {
             $query->where('receiptproviders.name', 'like', "%{$name}%");
         }
     }
 
-    public function scopeWarehouse($query, $warehouseid)
+    public function scopeWarehouse($query, $warehouseid): void
     {
         if (trim($warehouseid) != '') {
             $query->where('receiptproviders.warehouseid', '=', $warehouseid);
         }
     }
 
-    public function scopeProvider($query, $providers)
+    public function scopeProvider($query, $providers): void
     {
         if (! empty($providers)) {
             $query->whereIn('receiptproviders.id', $providers);

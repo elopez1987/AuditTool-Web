@@ -116,10 +116,8 @@ class ShipmentCarrier extends Model
     public static function controlAccessUser()
     {
         $centers = SecurityAccessWarehouse::Centers();
-        $warehouses = SecurityAccessWarehouse::Warehouses();
 
-        return ShipmentCarrier::whereIn('shipmentcarriers.centerid', $centers)
-            ->whereIn('shipmentcarriers.warehouseid', $warehouses);
+        return ShipmentCarrier::whereIn('shipmentcarriers.centerid', $centers);
     }
 
     //    ------------------------ Relaciones entre modelos -------------------------------

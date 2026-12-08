@@ -20,31 +20,31 @@
         },
         "columns": [
             {data: 'center.description', name: 'center.description'},
-            {data: 'warehouse.name', name: 'warehouse.name'},
             {data: 'prtnum'},
             {data: 'lngdsc'},
-            {data: 'untpal'},
-            {data: 'untcas'},
-            {data: 'shelflife'},
             {data: 'barcode'},
-            {data: 'category01.description', name: 'category01.description'},
-            {data: 'category02.description', name: 'category02.description'},
-            {data: 'status.name', name: 'status.name'},
+            {
+                data: 'status.name', name: 'status.name',
+                render: function (data, type, row) {
+                    if (type !== 'display') return data;
+                    return '<span style="' +
+                        'background-color:' + row.status.auxiliary01 + ';' +
+                        'color:black;' +
+                        'padding:2px 8px;' +
+                        'border-radius:4px;' +
+                        'display:inline-block;' +
+                        '">' + data + '</span>';
+                }
+            },
             {data: 'btn'},
         ],
         "columnDefs": [
             {"width": "250px", "targets": 0},
-            {"width": "280px", "targets": 1},
-            {"width": "200px", "targets": 2},
+            {"width": "380px", "targets": 1},
+            {"width": "380px", "targets": 2},
             {"width": "330px", "targets": 3},
-            {"width": "180px", "targets": 4},
-            {"width": "220px", "targets": 5,},
-            {"width": "180px", "targets": 6,},
-            {"width": "220px", "targets": 7},
-            {"width": "220px", "targets": 8},
-            {"width": "220px", "targets": 9},
-            {"width": "250px", "targets": 10},
-            {"width": "150px", "targets": 11},
+            {"width": "280px", "targets": 4},
+            {"width": "280px", "targets": 5,},
         ],
         "dom": '<"row mb-3"<"col-sm-4"B><"col-sm-4 d-flex justify-content-center"l><"col-sm-4 d-flex justify-content-end"f>>rt<"row"<"col-sm-5"i><"col-sm-7"p>>',
         "lengthMenu": [[1, 5, 10, 30, 50, 100, 150, 200, 250, -1], [1, 5, 10, 30, 50, 100, 150, 200, 250, "Todos"]],

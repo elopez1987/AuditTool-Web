@@ -20,21 +20,19 @@
         },
         "columns": [
             {data: 'center.description',name: 'center.description'},
-            {data: 'warehouse.name',name: 'warehouse.name'},
-            {data: 'stockcategoryid'},
             {data: 'description'},
-            {data: 'auxiliary01'},
-            {data: 'auxiliary02'},
-            {data: 'auxiliary03'},
-            {data: 'auxiliary04'},
-            {data: 'auxiliary05'},
+            {data: 'stockcategoryid'},
             {
                 data: 'status.name', name: 'status.name',
-                createdCell: function (td, cellData, rowData) {
-                    $(td).css({
-                        'background-color': (rowData.status.auxiliary01),
-                        'color': 'black'
-                    });
+                render: function (data, type, row) {
+                    if (type !== 'display') return data;
+                    return '<span style="' +
+                        'background-color:' + row.status.auxiliary01 + ';' +
+                        'color:black;' +
+                        'padding:2px 8px;' +
+                        'border-radius:4px;' +
+                        'display:inline-block;' +
+                        '">' + data + '</span>';
                 }
             },
             {data: 'btn'},

@@ -19,12 +19,12 @@ class InventoryPartNumberCategory01sController extends BaseController
     public function getDataCategory01(Request $request)
     {
         $data = InventoryPartNumberCategory01::controlAccessUser()
-            ->with(['status', 'center', 'warehouse'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description'])
             ->Name($request->get('name'))->get();
 
         return $this->showDataToView(
             $data,
-            'Inventory.InventoryPartNumberCategory01.partials.buttons'
+            'Inventory.InventoryPartNumberCategory01.partials.buttons',
         );
     }
 
@@ -52,7 +52,7 @@ class InventoryPartNumberCategory01sController extends BaseController
 
         return view(
             'Inventory.InventoryPartNumberCategory01.edit',
-            compact('status', 'inventorypartnumbercategory01')
+            compact('status', 'inventorypartnumbercategory01'),
         );
     }
 

@@ -19,7 +19,7 @@ class InventoryUnitMeasureController extends BaseController
     public function getInventoryUnits(Request $request)
     {
         $data = InventoryUnitMeasure::controlAccessUser()
-            ->with(['status:statusid,name', 'center:centerid,name,description', 'warehouse:warehouseid,name'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description'])
             ->Name($request->get('name'))->get();
 
         return DataTables::of($data)

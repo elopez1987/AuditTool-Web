@@ -23,7 +23,7 @@ class InventoryStockCategoriesController extends BaseController
     public function getDataStockCategory(Request $request)
     {
         $data = InventoryStockCategory::controlAccessUser()
-            ->with(['status:statusid,name', 'center:centerid,name,description', 'warehouse:warehouseid,name'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description'])
             ->Name($request->get('name'))->get();
 
         return $this->showDataToView(

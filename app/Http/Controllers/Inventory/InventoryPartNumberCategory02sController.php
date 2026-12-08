@@ -19,7 +19,7 @@ class InventoryPartNumberCategory02sController extends BaseController
     public function getDataCategory02(Request $request)
     {
         $data = InventoryPartNumberCategory02::controlAccessUser()
-            ->with(['status:statusid,name', 'center:centerid,name,description', 'warehouse:warehouseid,name'])
+            ->with(['status:statusid,name,auxiliary01', 'center:centerid,name,description'])
             ->Status($request->get('statusid'))
             ->Name($request->get('name'))->get();
 

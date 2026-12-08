@@ -89,6 +89,8 @@ final class LocalSessionService
             throw new LocalAuthException('No se pudo registrar la sesión.', 503);
         }
 
+        $this->sessions->updateLastSesion($user);
+
         return $this->sessions->createMetadata([
             'token_id' => $token->id,
             'user_id' => $user->id,
@@ -182,7 +184,7 @@ final class LocalSessionService
         }
 
         return $this->database->connection()->transaction(
-            fn (): int => $this->sessions->purgeExpired($this->clientId(), now('UTC')->subDays(7))
+            fn (): int => $this->sessions->purgeExpired($this->clientId(), now('UTC')->subDays(7)),
         );
     }
 
