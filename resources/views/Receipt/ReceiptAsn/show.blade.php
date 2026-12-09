@@ -41,36 +41,37 @@
                                     @endcan
                                 @endif
                             @endif
-                            @if($receiptasn->statusid != 'TR')
-                                @if($receiptasn->statusid != 'CA')
-                                    @can('receiptasn.closereceipt')
-                                        <a href="" data-target="#modal-closereceipt-{{$receiptasn->id}}"
-                                           data-toggle="modal">
-                                            <button type="button"
-                                                    class="btn waves-effect waves-light btn-outline-info btn-md">
-                                                <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">
-                                                <span class="text-button"> Terminar Recibo</span>
-                                            </button>
-                                        </a>
-                                        @include('Receipt.ReceiptAsn.closereceipt')
-                                    @endcan
 
-                                    @can('goodissuedatereceipt')
-                                        @if ($receiptasn->unloadfinishdate != null)
-                                            <a href="" data-target="#modal-goodissuedate-{{$receiptasn->id}}"
-                                               data-toggle="modal">
-                                                <button type="button"
-                                                        class="btn waves-effect waves-light btn-outline-info btn-md">
-                                                    <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">
-                                                    <span class="text-button"> Cerrar Recibo</span>
-                                                </button>
-                                            </a>
-                                            @include('Receipt.ScheduleReceipt.options.goodissuedate')
-                                        @endif
-                                    @endcan
+{{--                            @if($receiptasn->statusid != 'TR')--}}
+{{--                                @if($receiptasn->statusid != 'CA')--}}
+{{--                                    @can('receiptasn.closereceipt')--}}
+{{--                                        <a href="" data-target="#modal-closereceipt-{{$receiptasn->id}}"--}}
+{{--                                           data-toggle="modal">--}}
+{{--                                            <button type="button"--}}
+{{--                                                    class="btn waves-effect waves-light btn-outline-info btn-md">--}}
+{{--                                                <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
+{{--                                                <span class="text-button"> Terminar Recibo</span>--}}
+{{--                                            </button>--}}
+{{--                                        </a>--}}
+{{--                                        @include('Receipt.ReceiptAsn.closereceipt')--}}
+{{--                                    @endcan--}}
 
-                                @endif
-                            @endif
+{{--                                    @can('goodissuedatereceipt')--}}
+{{--                                        @if ($receiptasn->unloadfinishdate != null)--}}
+{{--                                            <a href="" data-target="#modal-goodissuedate-{{$receiptasn->id}}"--}}
+{{--                                               data-toggle="modal">--}}
+{{--                                                <button type="button"--}}
+{{--                                                        class="btn waves-effect waves-light btn-outline-info btn-md">--}}
+{{--                                                    <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
+{{--                                                    <span class="text-button"> Cerrar Recibo</span>--}}
+{{--                                                </button>--}}
+{{--                                            </a>--}}
+{{--                                            @include('Receipt.ScheduleReceipt.options.goodissuedate')--}}
+{{--                                        @endif--}}
+{{--                                    @endcan--}}
+
+{{--                                @endif--}}
+{{--                            @endif--}}
 
 
                             @if ($receiptasn->statusid == 'TR')
@@ -225,7 +226,7 @@
                                         <div class="card-body">
                                             <div class="row mt-3">
                                                 <div class="col-lg-12">
-                                                    <table class="table table-bordered table-condensed tablegeneral">
+                                                    <table class="table table-bordered table-condensed tablegeneral table-hover">
                                                         <thead>
                                                         <tr>
                                                             <th>Tipo</th>
@@ -264,12 +265,12 @@
                                 <div class="col-lg-12">
                                     <div class="card">
                                         <div class="card-header">
-                                            Detalle de material
+                                            Detalle de material verificado.
                                         </div>
                                         <div class="card-body">
                                             <div class="row mt-3">
                                                 <div class="col-lg-12">
-                                                    <table class="table table-bordered table-condensed tablegeneral">
+                                                    <table class="table table-bordered table-condensed tablegeneral table-hover">
                                                         <thead>
                                                         <tr>
                                                             <th>Tipo</th>

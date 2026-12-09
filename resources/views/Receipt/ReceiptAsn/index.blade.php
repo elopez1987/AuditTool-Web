@@ -59,8 +59,7 @@
                     <hr class="mb-3">
                     <div class="row">
                         <div class="col-12">
-                            <table id="table-receipts"
-                                   class="table table-bordered  table-condensed table-hover table-striped" width="100%">
+                            <table id="table-receipts" class="table table-bordered  table-condensed table-hover table-striped" width="100%">
                                 <thead>
                                 <tr>
                                     <th>{{ ui_label('receiptasn_cdistribucion_index','C.Distribución') }}</th>

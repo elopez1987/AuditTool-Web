@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Receipt;
 
 use App\Http\Controllers\BaseController;
@@ -7,15 +9,19 @@ use App\Models\Configuration\Parameters\SystemDetailParameter;
 use App\Models\General\EvidencePhoto;
 use App\Models\General\StorageComment;
 use App\Models\Receipt\ReceiptAsn;
-use App\Models\Receipt\ReceiptAsnCheckList;
-use App\Models\Receipt\ReceiptIncidenceStock;
-use App\Models\Receipt\ReceiptStock;
+use App\Services\Receipt\VerificationService;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class EventReceiptController extends BaseController
 {
+    public function __construct(
+        private readonly VerificationService $verificationService,
+    ) {}
+
     public function cancellationReceipt(int $id)
     {
         DB::transaction(function () use ($id) {
@@ -43,39 +49,30 @@ class EventReceiptController extends BaseController
         return $this->redirectBackInfo();
     }
 
-    public function kardexpdf(int $id)
+    public function kardexpdf(int $id): Response|RedirectResponse
     {
-        // Queries en paralelo — independientes entre sí
-        [$pathImage, $receipt, $checklistAsn, $images, $incidences, $containers] = [
-            SystemDetailParameter::where('parameterid', 'PARAM-IMG')->value('value01'),
 
-            ReceiptAsn::controlAccessUser()
-                ->where('receiptasn.id', $id)
-                ->leftJoin('systemstatus as se', 'receiptasn.auxiliary04', '=', 'se.statusid')
-                ->leftJoin('users as u1', 'receiptasn.auxiliary08', '=', 'u1.username')
-                ->leftJoin('users as u2', 'receiptasn.auxiliary09', '=', 'u2.username')
-                ->leftJoin('users as u3', 'receiptasn.auxiliary10', '=', 'u3.username')
-                ->select([
-                    'receiptasn.*',
-                    'u1.name as analista',
-                    'u2.name as monta',
-                    'u3.name as verificador',
-                ])
-                ->firstOrFail(),
+        $pathImage = SystemDetailParameter::join('systemparameters', 'systemparameters.id', 'systemdetailparameter.parameterid')
+            ->where('systemparameters.parameterid', 'PARAM-IMG')->value('value01');
 
-            ReceiptAsnCheckList::where('receiptid', $id)->get(),
+        if (empty($pathImage)) {
+            return $this->errorResponse('El parametro PARAM-IMG no se encuentra configurado.');
+        }
 
-            EvidencePhoto::where('model_type', 'ReceiptAsn')
-                ->where('model_id', $id)
-                ->get(),
+        $receipt = ReceiptAsn::controlAccessUser()
+            ->with(['provider', 'operator'])
+            ->where('receiptasn.id', $id)
+            ->leftJoin('systemstatus as se', 'receiptasn.statusid', '=', 'se.statusid')
+            ->select([
+                'receiptasn.*',
+            ])
+            ->firstOrFail();
 
-            ReceiptIncidenceStock::with(['partnumber', 'categoryincidence', 'subcategoryincidence'])
-                ->where('receiptid', $id)
-                ->get(),
+        $verificationLines = $this->verificationService->summary((int) $receipt->id);
 
-        ];
-
-        $stocks = $this->getTotalsReceipt($id);
+        $images = EvidencePhoto::where('model_type', 'ReceiptAsn')
+            ->where('model_id', $id)
+            ->select(['id', 'path'])->get();
 
         $pdf = PDF::setOptions([
             'isRemoteEnabled' => true,
@@ -88,43 +85,10 @@ class EventReceiptController extends BaseController
                 ],
             ]),
         ])->loadView('Receipt.ReceiptAsn.partials.kardex',
-            compact('receipt', 'checklistAsn', 'images', 'stocks', 'incidences', 'containers')
+            compact('receipt', 'images', 'verificationLines'),
         );
 
         return $pdf->download("Kardex de descarga - {$receipt->id}.pdf");
-    }
-
-    public function getTotalsReceipt($receiptid)
-    {
-        return ReceiptStock::controlAccessUser()->select(
-            'receiptstock.id',
-            'inventorypartnumbers.prtnum',
-            'inventorypartnumbers.lngdsc',
-            'receiptstock.expirecode',
-            'receiptstock.quantitytrue',
-            DB::raw('(SUM(receiptcontainers.quantity) * inventorypartnumbers.untcas) as totalescaneado'),
-        )
-            ->leftJoin('inventorypartnumbers', function ($join) {
-                $join->on('receiptstock.partnumberid', '=', 'inventorypartnumbers.id')
-                    ->on('receiptstock.centerid', '=', 'inventorypartnumbers.centerid');
-            })
-            ->leftJoin('receiptcontainers', function ($join) {
-                $join->on('receiptstock.receiptid', '=', 'receiptcontainers.receiptid')
-                    ->on('receiptstock.centerid', '=', 'receiptcontainers.centerid')
-                    ->on('receiptstock.warehouseid', '=', 'receiptcontainers.warehouseid')
-                    ->on('receiptstock.partnumberid', '=', 'receiptcontainers.partnumberid')
-                    ->on('receiptstock.expirecode', '=', 'receiptcontainers.batch');
-            })
-            ->where('receiptstock.receiptid', '=', $receiptid)
-            ->groupBy(
-                'receiptstock.id',
-                'inventorypartnumbers.prtnum',
-                'inventorypartnumbers.lngdsc',
-                'receiptstock.expirecode',
-                'receiptstock.quantitytrue',
-                'inventorypartnumbers.untcas',
-            )
-            ->get();
     }
 
     public function addNewCommentToReceipt(Request $request, int $id)
