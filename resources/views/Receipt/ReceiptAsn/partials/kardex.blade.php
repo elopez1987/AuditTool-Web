@@ -1,328 +1,255 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Kardex de recibo</title>
+    <title>Kardex de recepción de vale - {{ $receipt->shipmentid }}</title>
     <style>
-        .container {
-            padding: 0;
-            border: 0;
-            width: 720px;
-            height: 612px;
-        }
-
-        html {
-            margin: 0;
-            font-weight: 400;
+        @page {
+            size: A4 portrait;
+            margin: 14mm 12mm;
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 10mm 10mm 10mm 10mm;
-            font-size: 8px;
-            color: black;
+            margin: 0;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 8.5pt;
             font-weight: 400;
-        }
-
-        .row:after {
-            content: "";
-            display: table;
-            clear: both;
+            line-height: 1.25;
+            color: #252b32;
         }
 
         table {
+            width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             border-spacing: 0;
-            width: 100%;
-            border: 1px solid #ddd;
         }
 
         th, td {
-            text-align: center;
+            padding: 1.8mm 2mm;
+            border: 0.2mm solid #c9cfd6;
             vertical-align: middle;
-            padding: 1px;
-            border: 1px solid #212121;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 8px;
+            word-wrap: break-word;
         }
 
-        th:first-child, td:first-child {
+        tr {
+            page-break-inside: avoid;
+        }
+
+        .document-header th, .document-header td {
+            padding: 2mm 0 4mm;
+            border: 0;
+        }
+
+        .document-header {
+            margin-bottom: 5mm;
+            border-bottom: 0.5mm solid #39434f;
+            page-break-inside: avoid;
+        }
+
+        .logo-cell {
+            width: 20%;
             text-align: left;
         }
 
-        /*tr:nth-child(even) {*/
-        /*    background-color: #f2f2f2*/
-        /*}*/
+        .logo {
+            width: 27mm;
+            height: auto;
+        }
 
-        .border-none {
+        .document-title {
+            width: 55%;
+            text-align: center;
+            font-size: 11.5pt;
+        }
+
+        .folio-cell {
+            width: 25%;
+            text-align: right;
+            font-size: 8pt;
+            color: #59636e;
+        }
+
+        .folio-number {
+            margin-top: 1mm;
+            font-size: 11pt;
+            font-weight: bold;
+            color: #252b32;
+        }
+
+        .receipt-details {
+            margin-top: 0;
+        }
+
+        .receipt-details th {
+            width: 16%;
+            text-align: left;
+            background-color: #f2f4f6;
+        }
+
+        .section-title {
+            margin: 5mm 0 2mm;
+            padding: 0 0 1.5mm;
+            border-bottom: 0.4mm solid #39434f;
+            text-align: left;
+            font-size: 9.5pt;
+            page-break-after: avoid;
+        }
+
+        .download-details thead {
+            display: table-header-group;
+        }
+
+        .download-details th {
+            text-align: center;
+            padding: 2mm 1.5mm;
+            font-size: 7.5pt;
+            background-color: #e9edf1;
+        }
+
+        .type-column {
+            width: 13%;
+        }
+
+        .code-column {
+            width: 11%;
+        }
+
+        .description-column {
+            width: 44%;
+        }
+
+        .quantity-column {
+            width: 16%;
+        }
+
+        .download-details td {
+            padding: 1.7mm 1.5mm;
+            font-size: 7.5pt;
+        }
+
+        .download-details tbody tr:nth-child(even) {
+            background-color: #f7f8fa;
+        }
+
+        .verified-quantity {
+            text-align: right;
+        }
+
+        .empty-details {
+            text-align: center;
+        }
+
+        .signatures {
+            margin-top: 14mm;
+            page-break-inside: avoid;
+        }
+
+        .signatures td {
+            width: 33.33%;
+            padding: 0 3mm;
             border: 0;
+            text-align: center;
+            vertical-align: top;
+            font-size: 8pt;
+        }
+
+        .signature-line {
+            padding-top: 2mm;
+            border-top: 0.2mm solid #59636e;
+        }
+
+        .document-notice {
+            margin: 6mm 0 0;
+            padding-top: 3mm;
+            border-top: 0.2mm solid #dce0e5;
+            text-align: center;
+            font-size: 6.5pt;
+            color: #68727d;
+            page-break-inside: avoid;
         }
     </style>
-
-
 </head>
-
 <body>
-
-<div class="container">
-    <div class="row">
-        <table>
-            <th style="width: 120px;text-align: center">
-                <img src="img/taxion-logistic.png" alt="" style="width: 80px;height: 40px">
-            </th>
-            <th>
-                <div class="row">
-                    <table class="border-none">
-                        <th style="height:15px;border-top: 0;border-left: 0;border-right: 0;
-                        align-content: center;text-align: center;width: 80%;padding: 0;border-bottom: 0;">
-                            CHECK LIST DE DESCARGA
-                        </th>
-                        <th style="height: 30px;border-top: 0;border-right: 0;padding: 0;border-bottom: 0;">
-                            Folio de Unidad: <br>
-                        </th>
-                    </table>
-                </div>
-                <div>
-                    <table class="border-none">
-                        <th style="width: 40%;border-bottom: 0;border-left: 0;text-align: center;">
-
-                        </th>
-                        <th style="width: 40%;border-bottom: 0;"></th>
-                        <th style="width:20%;border-bottom: 0;border-right: 0;">
-                            {{$receipt->folio ? $receipt->folio->id : ''}}
-                        </th>
-                    </table>
-                </div>
-            </th>
-        </table>
-    </div>
-    <div class="row" style="height: 5px">
-        <table class="border-none">
-            <th style="border-top: 0;height: 10px">
-                <div class="row">
-                    <table class="border-none">
-                        <th style="width: 33%;height: 10px;padding: 0;border-bottom: 0;border-top: 0;border-left: 0;text-align: left;">
-                            Embarque:{{$receipt->shipmentid}}
-                        </th>
-                        <th style="width: 33%;height: 10px;padding: 0;border-bottom: 0;border-top: 0;border-left: 0;text-align: left;margin-left: 10px">
-                            Factura:{{$receipt->billoflading}}
-                        </th>
-                        <th style="width: 33%;height: 10px;padding: 0;border-bottom: 0;border-top: 0;border-left: 0;border-right:0;text-align: left;">
-                            O. de compra :{{$receipt->oc}}
-                        </th>
-                    </table>
-                </div>
-            </th>
-        </table>
-    </div>
-
-
-    <div class="row" style="margin-top: 10px">
-        <table class="border-none">
-            <th style="height: 10px;width: 50%;border-top: 1px solid black;">Ingreso de
-                unidad: {{$receipt->folio() ? $receipt->folio->entrydate : ''}} </th>
-            <th style="width: 50%;border-top: 1px solid black;text-align: left">
-                Proveedor: {{$receipt->provider ? $receipt->provider->name : ''}}</th>
-        </table>
-    </div>
-
-    <div class="row">
-        <table class="border-none">
-            <th style="height: 10px;width: 33%;border-top: 0;">Operador
-                : {{$receipt->folio ? $receipt->folio?->operatorname : ''}}</th>
-            <th style="width: 33%;border-top: 0px;text-align: left">Placa de caja
-                : {{$receipt->folio ? $receipt->folio?->boxnumber : ''}}</th>
-            <th style="width: 33%;border-top: 0px;text-align: left">Cortina
-                : {{$receipt->folio ? $receipt->folio?->location?->name : ''}}</th>
-        </table>
-    </div>
-
-
-    <div class="row">
-        <table class="border-none">
-            <th style="border-top: 0px;width: 50%;height: 10px;">Linea de Transporte
-                : {{$receipt->folio ? $receipt->folio?->carrier?->name : ''}}</th>
-            <th style="border-top: 0px;text-align: left">
-                Centro: {{$receipt->warehouse ? $receipt->warehouse->name : ''}} </th>
-        </table>
-    </div>
-
-    @if($stocks->isNotEmpty())
-    <div class="row" style="margin-top: 20px">
-        <table class="border-none">
-            <th class="border-none" style="text-align: center">Datos de la descarga</th>
-        </table>
-    </div>
-    <div class="row">
-        <table>
-            <thead>
+    <table class="document-header">
+        <tbody>
             <tr>
-                <th>Sku</th>
-                <th>Descripción</th>
-                <th>Lote</th>
-                <th>Cantidad solicitada</th>
-                <th>Cantidad verificada</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach($stocks as $stock)
-                <tr>
-                    <td>{{$stock->prtnum}}</td>
-                    <td>{{$stock->lngdsc}}</td>
-                    <td>{{$stock->expirecode}}</td>
-                    <td>{{$stock->quantitytrue}}</td>
-                    <td>{{$stock->totalescaneado}}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-    @endif
-
-    @if($containers->isNotEmpty())
-        <div class="row" style="margin-top: 10px">
-            <table class="border-none">
-                <th class="border-none" style="text-align: center">Datos de contenedores</th>
-            </table>
-        </div>
-        <div class="row">
-            <table>
-                <thead>
-                <tr>
-                    <th>Sku</th>
-                    <th>Descripción</th>
-                    <th>Lote</th>
-                    <th>Lpn</th>
-                    <th>Cantidad</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($containers as $lpn)
-                    <tr>
-                        <td>{{$lpn->partnumber ? $lpn->partnumber->prtnum : ''}}</td>
-                        <td>{{$lpn->partnumber ? $lpn->partnumber->lngdsc : ''}}</td>
-                        <td>{{$lpn->batch}}</td>
-                        <td>{{$lpn->lpnid}}</td>
-                        <td>{{$lpn->quantity}}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-
-    @if($incidences->isNotEmpty())
-        <div class="row" style="margin-top: 10px">
-            <table class="border-none">
-                <th class="border-none" style="text-align: center">Datos de incidencias</th>
-            </table>
-        </div>
-        <div class="row">
-            <table>
-                <thead>
-                <tr>
-                    <th>Sku</th>
-                    <th>Descripción</th>
-                    <th>Categoría</th>
-                    <th>Subcategoría</th>
-                    <th>Cantidad</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($incidences as $incidence)
-                    <tr>
-                        <td>{{$incidence->partnumber ? $incidence->partnumber->prtnum : ''}}</td>
-                        <td>{{$incidence->partnumber ? $incidence->partnumber->lngdsc : ''}}</td>
-                        <td>{{$incidence->categoryincidence ? $incidence->categoryincidence->description : ''}}</td>
-                        <td>{{$incidence->subcategoryincidence ? $incidence->subcategoryincidence->description : ''}}</td>
-                        <td>{{$incidence->quantity}}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-
-    {{--    Fotos--}}
-    @if ($images->isNotEmpty())
-        <div class="row" style="margin-top: 20px;margin-bottom: 20px">
-            <table class="border-none">
-                <th class="border-none" style="text-align: center">Fotos de Incidencias</th>
-            </table>
-        </div>
-        <div class="row">
-            @foreach($images as $image)
-                @if($image->auxiliary01 == 'INC')
-                    <img src='{{storage_path('app/' . $image->path)}}'
-                         style="width: 200px;height:150px;margin-top: 20px;margin-left: 10px;margin-right: 10px;border: 1px solid #cfdd01 !important">
-                @endif
-            @endforeach
-        </div>
-    @endif
-
-
-    @if ($images->isNotEmpty())
-        <div class="row" style="margin-top: 10px;margin-bottom: 20px">
-            <table class="border-none">
-                <th class="border-none" style="text-align: center">Fotos de Descarga</th>
-            </table>
-        </div>
-        <div class="row">
-            @foreach($images as $image)
-                @if($image->auxiliary01 == 'DES')
-                    <img src='{{storage_path('app/' . $image->path)}}'
-                         style="width: 200px;height:150px;margin-top: 20px;margin-left: 10px;margin-right: 10px;border: 1px solid #cfdd01 !important">
-                @endif
-            @endforeach
-        </div>
-    @endif
-
-
-    <div class="row" style="margin-top: 50px ">
-        <table class="border-none">
-            <tr>
-                <td class="border-none" style="text-align: center;font-size: 11px">{{$receipt->analista}}</td>
-                <td class="border-none" style="text-align: center;font-size: 11px">{{$receipt->monta}}</td>
-                <td class="border-none" style="text-align: center;font-size: 11px">{{$receipt->verificador}}</td>
-                <td class="border-none" style="text-align: center"></td>
-            </tr>
-            <tr>
-                <td class="border-none" style="text-align: center;font-size: 10px;">
-                    <hr>
-                    Nombre y Firma <br>
-                    ANALISTA DE RECIBO
+                <td class="logo-cell">
+                    <img class="logo" src="{{ public_path('img/taxion-logistic.png') }}" alt="Traxion Logistics">
                 </td>
-                <td class="border-none" style="text-align: center;font-size: 10px">
-                    <hr>
-                    Nombre y Firma <br>
-                    MONTACARGUISTA RECIBO
-                </td>
-                <td class="border-none" style="text-align: center;font-size: 10px">
-                    <hr>
-                    Nombre y Firma <br>
-                    VERIFICADOR RECIBO
-                </td>
-                <td class="border-none" style="text-align: center;font-size: 10px">
-                    <hr>
-                    Nombre y Firma <br>
-                    SUPERVISOR RECIBO
+                <th class="document-title">CHECK LIST DE DESCARGA</th>
+                <td class="folio-cell">
+                    Folio de Unidad:
+                    <div class="folio-number">{{ $receipt->folio?->id }}</div>
                 </td>
             </tr>
-        </table>
-    </div>
+        </tbody>
+    </table>
 
-    <div class="row" style="margin-top: 20px">
-        <div style="text-align: center;font-size: 9px;margin-top: 6px;">
-            <span style="text-align: center;">Este documento es propiedad de Almacenaje y Distribución Avior S.A de C.V., queda prohibida su reproducción total o parcial.</span>
-            <br>
-        </div>
-    </div>
+    <table class="receipt-details">
+        <tbody>
+            <tr>
+                <th scope="row">Embarque</th>
+                <td>{{ $receipt->shipmentid }}</td>
+            </tr>
+            <tr>
+                <th scope="row">Ruta</th>
+                <td>{{ $receipt->provider?->providerid }} - {{ $receipt->provider?->name }}</td>
+            </tr>
+            <tr>
+                <th scope="row">Operador</th>
+                <td>{{ $receipt->operator?->barcode }} - {{ $receipt->operator?->name }}</td>
+            </tr>
+        </tbody>
+    </table>
 
+    <h2 class="section-title">Datos de la descarga</h2>
+    <table class="download-details">
+        <thead>
+            <tr>
+                <th scope="col" class="type-column">Tipo</th>
+                <th scope="col" class="code-column">Clave</th>
+                <th scope="col" class="description-column">Descripción</th>
+                <th scope="col" class="quantity-column">Cantidad rotativa</th>
+                <th scope="col" class="quantity-column">Cantidad definitiva</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($verificationLines as $line)
+                <tr>
+                    <td>{{ $line['Source'] }}</td>
+                    <td>{{ $line['PartNumberCode'] }}</td>
+                    <td>{{ $line['Description'] }}</td>
+                    <td class="verified-quantity">{{ $line['VerifiedRotary'] }}</td>
+                    <td class="verified-quantity">{{ $line['VerifiedDefinitive'] }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td class="empty-details" colspan="5">No hay productos para verificar en este vale de recepción.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 
-</div>
+    <table class="signatures">
+        <tbody>
+            <tr>
+                <td>
+                    <div class="signature-line">Nombre y Firma<br>VERIFICADOR TRAXION :</div>
+                </td>
+                <td>
+                    <div class="signature-line">Nombre y Firma<br>OPERADOR DE RUTA :</div>
+                </td>
+                <td>
+                    <div class="signature-line">Nombre y Firma<br>VERIFICADOR LALA</div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="document-notice">
+        Este documento es propiedad de Almacenaje y Distribución Avior S.A de C.V., queda prohibida su reproducción total o parcial.
+    </p>
 </body>
-
 </html>
