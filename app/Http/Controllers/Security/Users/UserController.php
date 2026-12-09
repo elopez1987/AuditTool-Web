@@ -75,7 +75,7 @@ class UserController extends BaseController
             ]);
             DB::rollback();
 
-            return Redirect::back()->withInput()->with(session()->flash('success', 'No se pudieron guardar los datos!!'));
+            return Redirect::back()->withInput()->with(session()->flash('danger', 'No se pudieron guardar los datos!!'));
         }
 
     }

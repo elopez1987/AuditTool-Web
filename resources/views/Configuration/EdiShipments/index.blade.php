@@ -65,7 +65,7 @@
                                                    data-toggle="modal">
                                                     <img src="{{asset('/ico/close.png')}}" alt="" class="img-16">
                                                 </a>
-                                                @include('Shipments.EdiShipments.partials.delete')
+                                                @include('Configuration.EdiShipments.partials.delete')
                                             @endif
                                         </td>
                                     </tr>

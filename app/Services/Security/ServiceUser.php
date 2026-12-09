@@ -48,7 +48,7 @@ readonly class ServiceUser
         return $user;
     }
 
-    public function assignCarrierToUser($request, $centerid)
+    public function assignCarrierToUser($request, $centerid): void
     {
         AccessCarrier::create([
             'carrierid' => $request['carrierid'],
@@ -57,7 +57,7 @@ readonly class ServiceUser
         ]);
     }
 
-    public function assignCustomerToUser($request, $centerid)
+    public function assignCustomerToUser($request, $centerid): void
     {
         SecurityAccessCustomer::create([
             'centerid' => $centerid,
