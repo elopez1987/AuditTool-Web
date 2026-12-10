@@ -40,59 +40,9 @@ class CommandController extends Controller
         return redirect()->back()->with(session()->flash('success', 'Proceso de limpieza de sistema terminado con éxito.'));
     }
 
-    public function senddatatorcontrol()
-    {
-        Artisan::call('rc:SendPlanForShipmentCommand');
-        Artisan::call('rc:SendEventForShipmentCommand');
-
-        return redirect()->back()->with(session()->flash('success', 'Los datos fueron enviados con éxito a Recurso Confiable.'));
-    }
-
-    public function senddatatoizel()
-    {
-        Artisan::call('izel:send-data-izel-wms-v5');
-
-        return redirect()->back()->with(session()->flash('success', 'Datos enviados con éxito a Izel.'));
-    }
-
     public function cleartablelogwebservice()
     {
-        Artisan::call('command:deletehistlogwebserviceizel');
-
-        return redirect()->back()->with(session()->flash('success', 'Proceso terminado con éxito'));
-    }
-
-    public function newincidencejourneys()
-    {
-        Artisan::call('command:EnviaMensajeDeNuevaIncidenciaRegistrada');
-
-        return redirect()->back()->with(session()->flash('success', 'Proceso terminado con exito'));
-    }
-
-    public function sendmessagenotarriveunittoshipment()
-    {
-        Artisan::call('command:UnidadesSinLLegarEmbarques');
-
-        return redirect()->back()->with(session()->flash('success', 'Proceso terminado con éxito'));
-    }
-
-    public function getevidencesfromrcontrol()
-    {
-        Artisan::call('rc:getevidencefromrcontrol');
-
-        return redirect()->back()->with(session()->flash('success', 'Proceso terminado con éxito'));
-    }
-
-    public function sendMessageExitUnitTime()
-    {
-        Artisan::call('command:TiempoExcedidoParaSalirDePatio');
-
-        return redirect()->back()->with(session()->flash('success', 'Proceso terminado con éxito'));
-    }
-
-    public function getETAForShipment()
-    {
-        Artisan::call('rc:ObtenerETAdeRecursoConfiable');
+        Artisan::call('command:deletehistlogwebservice');
 
         return redirect()->back()->with(session()->flash('success', 'Proceso terminado con éxito'));
     }
@@ -116,34 +66,6 @@ class CommandController extends Controller
         Artisan::call('clear:receiptasn');
 
         return redirect()->back()->with(session()->flash('success', 'Limpieza de recibos sin llegar realizados con éxito.'));
-    }
-
-    public function sendmessagefornewarrivereceipt()
-    {
-        Artisan::call('app:send-message-for-receipt-entry');
-
-        return redirect()->back()->with(session()->flash('success', 'Mensajes enviado a los supervisores notificando de la llegada de la unidad.'));
-    }
-
-    public function sendmailfornewarrivereceipt()
-    {
-        Artisan::call('app:send-email-for-arrive-unit-to-receipt');
-
-        return redirect()->back()->with(session()->flash('success', 'Correos enviado a los supervisores notificando de la llegada de la unidad.'));
-    }
-
-    public function sendmaiilfordifferenceweight()
-    {
-        Artisan::call('send:mail-for-difference-weight');
-
-        return redirect()->back()->with(session()->flash('success', 'Correo enviado a los supervisores notificando de la diferencia de peso.'));
-    }
-
-    public function sendmessagefordifferenceweight()
-    {
-        Artisan::call('send:message-difference-weight');
-
-        return redirect()->back()->with(session()->flash('success', 'Mensajes enviado a los supervisores notificando de la diferencia de peso.'));
     }
 
     public function createuuidtouser()

@@ -150,6 +150,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         'auxiliary05',
         'statusid',
         'auth0',
+        'deleted_at',
     ];
 
     protected $hidden = [

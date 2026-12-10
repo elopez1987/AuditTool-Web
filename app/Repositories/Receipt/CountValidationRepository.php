@@ -53,6 +53,7 @@ final class CountValidationRepository
             ->where('id', $receiptId)
             ->update([
                 'statusid' => 'TR',
+                'goodissuedate' => Carbon::now(),
             ]);
 
         ReceiptAsnTime::query()

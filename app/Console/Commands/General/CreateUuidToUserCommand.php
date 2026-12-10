@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands\General;
 
 use App\User;
@@ -10,13 +12,12 @@ class CreateUuidToUserCommand extends Command
 {
     protected $signature = 'create:uuid-to-user';
 
-    protected $description = 'Crea un uuid para los usuarios registrados';
+    protected $description = 'Regenerate UUIDs for all users, including soft-deleted users';
 
     public function handle(): void
     {
-        $users = User::withTrashed()->get();
-        foreach ($users as $user) {
-            $user->uuiduser = Str::uuid();
+        foreach (User::withTrashed()->lazyById(100) as $user) {
+            $user->uuiduser = (string) Str::uuid();
             $user->save();
         }
     }

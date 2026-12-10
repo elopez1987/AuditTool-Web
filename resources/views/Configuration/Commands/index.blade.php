@@ -14,9 +14,9 @@
                                    class="table table-bordered  table-hover table-condensed tablegeneral">
                                 <thead>
                                 <tr>
-                                    <th class="bg-inverse text-white" style="width: 50%">Evento</th>
-                                    <th class="bg-inverse text-white">Ejecutar</th>
-                                    <th class="bg-inverse text-white">Centro de distribución</th>
+                                    <th >Evento</th>
+                                    <th >Ejecutar</th>
+                                    <th >Centro de distribución</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -24,25 +24,7 @@
                                     <td class="font-12"> Limpiar sistama</td>
                                     <td>
                                         <x-maintenance-action :action="url('clearcachesystem')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>General</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar datos a RControl</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('senddatatorcontrol')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar datos a Izel</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('senddatatoizel')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
+                                            <i class="mdi mdi-settings font-16"></i>
                                         </x-maintenance-action>
                                     </td>
                                     <td>General</td>
@@ -51,71 +33,7 @@
                                     <td class="font-12"> Limpiar tabla de log de webservice</td>
                                     <td>
                                         <x-maintenance-action :action="url('cleartablelogwebservice')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>General</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar mensajes de nuevas incidencias.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('newincidencejourneys')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-
-                                <tr>
-                                    <td class="font-12"> Enviar mensajes de unidades sin arrivar a carga.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendmessagenotarriveunittoshipment')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Obtener PODs de RControl.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('getevidencesfromrcontrol')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar mensaje de cajas autorizadas sin salir</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendMessageExitUnitTime')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar mensaje unidades sin enrampar de embarques</td>
-                                    <td>
-                                        <a href="{{url('sendNotEnsnareUnit')}}">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </a>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Obtener la ETA de los embaques</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('getETAForShipment')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Borra el log de envios de mensajes de whatsapp.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('deletelogwhatsapp')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
+                                            <i class="mdi mdi-settings font-16"></i>
                                         </x-maintenance-action>
                                     </td>
                                     <td>General</td>
@@ -124,7 +42,7 @@
                                     <td class="font-12"> Eliminar usuarios sin inicio de sesion.</td>
                                     <td>
                                         <x-maintenance-action :action="url('deleteusers')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
+                                            <i class="mdi mdi-settings font-16"></i>
                                         </x-maintenance-action>
                                     </td>
                                     <td>General</td>
@@ -133,55 +51,19 @@
                                     <td class="font-12"> Cancelar recibos programados.</td>
                                     <td>
                                         <x-maintenance-action :action="url('clearReceiptAsn')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
+                                            <i class="mdi mdi-settings font-16"></i>
                                         </x-maintenance-action>
                                     </td>
                                     <td>General</td>
                                 </tr>
                                 <tr>
-                                    <td class="font-12"> Enviar mensaje de whatsapp de arribo de proveedor.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendmessagefornewarrivereceipt')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>Notificaciones</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar correo de arribo de proveedor.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendmailfornewarrivereceipt')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>Notificaciones</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar correo de unidad con diferencia de peso.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendmaiilfordifferenceweight')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>Notificaciones</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-12"> Enviar mensaje de unidad con diferencia de peso.</td>
-                                    <td>
-                                        <x-maintenance-action :action="url('sendmessagefordifferenceweight')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
-                                        </x-maintenance-action>
-                                    </td>
-                                    <td>Notificaciones</td>
-                                </tr>
-                                <tr>
                                     <td class="font-12">Crear UUID a Usuario</td>
                                     <td>
                                         <x-maintenance-action :action="url('createuuidtouser')">
-                                            <img src="{{asset('/ico/systemfunctions.png')}}" alt="" class="img-25 ml-1">
+                                            <i class="mdi mdi-settings font-16"></i>
                                         </x-maintenance-action>
                                     </td>
-                                    <td>Notificaciones</td>
+                                    <td>Administración de Sistema</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -214,18 +96,18 @@
             buttons: [
                 {
                     "extend": "colvis",
-                    "text": "<img src=\"{{asset('/pics/adbuscar.png')}}\"  alt=''><span  style='font-size: 0.675rem !important;'> Mostar/Ocultar</span>",
+                    "text": "<img src=\"{{asset('/pics/adbuscar.png')}}\"  alt=''><span> Mostar/Ocultar</span>",
                     "className": "btn btn-outline-info btn-md  btn-bold",
                     columns: ':not(:first):not(:last)'
                 },
                 {
                     "extend": "csv",
-                    "text": "<img src=\"{{asset('/ico/csv.png')}}\"  alt='' class='img-16'><span  style='font-size: 0.675rem !important;'> Csv</span>",
+                    "text": "<img src=\"{{asset('/ico/csv.png')}}\"  alt='' class='img-16'><span> Csv</span>",
                     "className": "btn btn-outline-info btn-md  btn-bold",
                 },
                 {
                     "extend": "excel",
-                    "text": "<img src=\"{{asset('/pics/adexportar.png')}}\"  alt=''><span  style='font-size: 0.675rem !important;'> Excel</span>",
+                    "text": "<img src=\"{{asset('/pics/adexportar.png')}}\"  alt=''><span> Excel</span>",
                     "className": "btn btn-outline-info btn-md  btn-bold",
                 }
             ],

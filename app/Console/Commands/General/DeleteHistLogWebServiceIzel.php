@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands\General;
 
 use Carbon\Carbon;
@@ -8,18 +10,29 @@ use Illuminate\Support\Facades\DB;
 
 class DeleteHistLogWebServiceIzel extends Command
 {
-    protected $signature = 'command:deletehistlogwebserviceizel';
+    protected $signature = 'command:deletehistlogwebservice';
 
-    protected $description = 'Borra los registros de la tabla systemeventwebserviceizel mayor a 10 dias';
+    protected $aliases = ['command:deletehistlogwebserviceizel'];
 
-    public function __construct()
+    protected $description = 'Delete web service logs older than 30 days in batches';
+
+    public function handle(): int
     {
-        parent::__construct();
-    }
+        $cutoffDate = Carbon::today()->subDays(30);
+        $batchSize = 1000;
+        $totalDeleted = 0;
 
-    public function handle(): void
-    {
-        $date = Carbon::today()->subDays(30);
-        DB::table('systemeventwebserviceizel')->where('created_at', '<', $date)->delete();
+        do {
+            $deleted = DB::table('systemeventwebservice')
+                ->where('created_at', '<', $cutoffDate)
+                ->limit($batchSize)
+                ->delete();
+
+            $totalDeleted += $deleted;
+        } while ($deleted === $batchSize);
+
+        $this->info("Deleted {$totalDeleted} web service logs.");
+
+        return self::SUCCESS;
     }
 }

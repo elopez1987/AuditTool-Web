@@ -1,25 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands\General;
 
-use App\Models\Yard\LogMessageWhatsApp;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class DeleteLogWhatsApp extends Command
 {
     protected $signature = 'whatsapp:deletelog';
 
-    protected $description = 'Borra los registros de la tabla logsmessagewhatsapp que sean mayores a 90 dias de la creacion';
+    protected $description = 'Delete WhatsApp logs older than 30 days in batches';
 
-    public function __construct()
+    public function handle(): int
     {
-        parent::__construct();
-    }
+        $cutoffDate = Carbon::now()->subDays(30);
+        $batchSize = 1000;
+        $totalDeleted = 0;
 
-    public function handle(): void
-    {
-        $ninetyDaysAgo = Carbon::now()->subDays(30);
-        LogMessageWhatsApp::where('created_at', '<', $ninetyDaysAgo)->delete();
+        do {
+            $deleted = DB::table('logsmessagewhatsapp')
+                ->where('created_at', '<', $cutoffDate)
+                ->limit($batchSize)
+                ->delete();
+
+            $totalDeleted += $deleted;
+        } while ($deleted === $batchSize);
+
+        $this->info("Deleted {$totalDeleted} WhatsApp logs.");
+
+        return self::SUCCESS;
     }
 }
