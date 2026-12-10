@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands\Receipt;
 
 use App\Models\Receipt\ReceiptAsn;
@@ -10,12 +12,26 @@ class ClearReceiptAsnCommand extends Command
 {
     protected $signature = 'clear:receiptasn';
 
-    protected $description = 'Limpiar las descargas programadas que no fueron procesadas en los últimos 10 días';
+    protected $description = 'Cancel scheduled receipts older than 10 days in batches';
 
-    public function handle(): void
+    public function handle(): int
     {
-        ReceiptAsn::where('statusid', 'PG')
-            ->where('addasndate', '<', Carbon::now()->subDays(10))
-            ->update(['statusid' => 'CE']);
+        $cutoffDate = Carbon::now()->subDays(10);
+        $batchSize = 1000;
+        $totalCancelled = 0;
+
+        do {
+            $cancelled = ReceiptAsn::query()
+                ->where('statusid', 'PG')
+                ->where('addasndate', '<', $cutoffDate)
+                ->limit($batchSize)
+                ->update(['statusid' => 'CE']);
+
+            $totalCancelled += $cancelled;
+        } while ($cancelled === $batchSize);
+
+        $this->info("Cancelled {$totalCancelled} scheduled receipts.");
+
+        return self::SUCCESS;
     }
 }
