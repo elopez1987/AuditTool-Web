@@ -54,6 +54,16 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception): Response
     {
+        if ($request->routeIs('receiptasn.destroy') && ! $this->isApiRequest($request)
+            && ($exception instanceof ApiBusinessRuleException || $exception instanceof ApiEntityNotFoundException)) {
+            return redirect()->route('receiptasn.index')->with('error', $exception->getMessage());
+        }
+
+        if ($request->routeIs('receiptasn.generate-edi') && ! $this->isApiRequest($request)
+            && ($exception instanceof ApiBusinessRuleException || $exception instanceof ApiEntityNotFoundException)) {
+            return redirect()->back(fallback: route('receiptasn.index'))->with('error', $exception->getMessage());
+        }
+
         if (($request->is('api/v1/auth/*') || $exception instanceof LocalAuthException)
             && ! ($this->isApiRequest($request) && $exception instanceof HttpExceptionInterface)) {
             return $this->renderLocalAuth($request, $exception);

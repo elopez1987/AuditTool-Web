@@ -5,25 +5,55 @@ declare(strict_types=1);
 namespace App\Services\Configuration;
 
 use App\Exceptions\ApiBusinessRuleException;
+use App\Exceptions\ApiEntityNotFoundException;
+use App\Models\Configuration\EdiShipment;
 use App\Models\Receipt\ReceiptAsn;
 use App\Models\Receipt\ReceiptStock;
 use App\Models\Receipt\ReceiptStockCredit;
 use App\Repositories\Configuration\EdiShipmentRepository;
+use App\Repositories\Receipt\VerificationRepository;
 use App\Services\Receipt\ReceiptQuantity;
 use App\Services\Receipt\VerificationType;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
 final readonly class EdiShipmentPayloadService
 {
     public function __construct(
         private EdiShipmentRepository $repository,
+        private VerificationRepository $verificationRepository,
+        private ConnectionInterface $connection,
     ) {}
 
-    public function createPendingFor(ReceiptAsn $lockedReceipt): void
+    public function createPendingForCompletedReceipt(int $receiptId, string $username): bool
+    {
+        return $this->connection->transaction(function () use ($receiptId, $username): bool {
+            $receipt = $this->verificationRepository->lockAccessibleReceiptId($receiptId, $username);
+
+            if ($receipt === null) {
+                throw new ApiEntityNotFoundException('Vale no encontrado.');
+            }
+
+            if ($receipt->statusid !== 'TR') {
+                throw new ApiBusinessRuleException('Solo se puede generar el EDI de un recibo terminado.');
+            }
+
+            if ($this->repository->hasCompletedFor($receipt)) {
+                return false;
+            }
+
+            $this->createPendingFor($receipt);
+
+            return true;
+        }, 3);
+    }
+
+    public function createPendingFor(ReceiptAsn $lockedReceipt): EdiShipment
     {
         $receipt = $this->repository->findReceiptForPayload((int) $lockedReceipt->id);
-        $this->repository->createPending($receipt, $this->payload($receipt));
+
+        return $this->repository->createPending($receipt, $this->payload($receipt));
     }
 
     /**

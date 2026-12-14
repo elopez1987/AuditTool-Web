@@ -9,6 +9,7 @@ use App\Models\Configuration\Warehouses\SystemWarehouse;
 use App\Models\Security\Users\SecurityAccessWarehouse;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Ramsey\Uuid\Uuid;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -76,5 +77,15 @@ class EdiShipment extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(SystemWarehouse::class, 'warehouseid');
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+        if (! app()->runningInConsole()) {
+            self::creating(function (EdiShipment $model) {
+                $model->transaction_id = Uuid::uuid7()->toString();
+            });
+        }
     }
 }

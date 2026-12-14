@@ -6,6 +6,7 @@ namespace App\Services\Receipt;
 
 use App\Exceptions\ApiBusinessRuleException;
 use App\Exceptions\ApiEntityNotFoundException;
+use App\Jobs\Recibos\SendEdiToLalaByCloseVocuherJob;
 use App\Models\Receipt\ReceiptAsn;
 use App\Models\Receipt\ReceiptVerification;
 use App\Repositories\Receipt\CountValidationRepository;
@@ -365,7 +366,10 @@ final readonly class CountValidationService
             }
         }
 
-        $this->ediShipmentPayloadService->createPendingFor($asn);
+        $ediShipment = $this->ediShipmentPayloadService->createPendingFor($asn);
+
+        SendEdiToLalaByCloseVocuherJob::dispatch((int) $ediShipment->id)->afterCommit();
+
         $this->repository->finish((int) $asn->id);
 
         return true;

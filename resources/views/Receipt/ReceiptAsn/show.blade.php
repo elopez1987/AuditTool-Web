@@ -42,36 +42,36 @@
                                 @endif
                             @endif
 
-{{--                            @if($receiptasn->statusid != 'TR')--}}
-{{--                                @if($receiptasn->statusid != 'CA')--}}
-{{--                                    @can('receiptasn.closereceipt')--}}
-{{--                                        <a href="" data-target="#modal-closereceipt-{{$receiptasn->id}}"--}}
-{{--                                           data-toggle="modal">--}}
-{{--                                            <button type="button"--}}
-{{--                                                    class="btn waves-effect waves-light btn-outline-info btn-md">--}}
-{{--                                                <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
-{{--                                                <span class="text-button"> Terminar Recibo</span>--}}
-{{--                                            </button>--}}
-{{--                                        </a>--}}
-{{--                                        @include('Receipt.ReceiptAsn.closereceipt')--}}
-{{--                                    @endcan--}}
+                            {{--                            @if($receiptasn->statusid != 'TR')--}}
+                            {{--                                @if($receiptasn->statusid != 'CA')--}}
+                            {{--                                    @can('receiptasn.closereceipt')--}}
+                            {{--                                        <a href="" data-target="#modal-closereceipt-{{$receiptasn->id}}"--}}
+                            {{--                                           data-toggle="modal">--}}
+                            {{--                                            <button type="button"--}}
+                            {{--                                                    class="btn waves-effect waves-light btn-outline-info btn-md">--}}
+                            {{--                                                <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
+                            {{--                                                <span class="text-button"> Terminar Recibo</span>--}}
+                            {{--                                            </button>--}}
+                            {{--                                        </a>--}}
+                            {{--                                        @include('Receipt.ReceiptAsn.closereceipt')--}}
+                            {{--                                    @endcan--}}
 
-{{--                                    @can('goodissuedatereceipt')--}}
-{{--                                        @if ($receiptasn->unloadfinishdate != null)--}}
-{{--                                            <a href="" data-target="#modal-goodissuedate-{{$receiptasn->id}}"--}}
-{{--                                               data-toggle="modal">--}}
-{{--                                                <button type="button"--}}
-{{--                                                        class="btn waves-effect waves-light btn-outline-info btn-md">--}}
-{{--                                                    <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
-{{--                                                    <span class="text-button"> Cerrar Recibo</span>--}}
-{{--                                                </button>--}}
-{{--                                            </a>--}}
-{{--                                            @include('Receipt.ScheduleReceipt.options.goodissuedate')--}}
-{{--                                        @endif--}}
-{{--                                    @endcan--}}
+                            {{--                                    @can('goodissuedatereceipt')--}}
+                            {{--                                        @if ($receiptasn->unloadfinishdate != null)--}}
+                            {{--                                            <a href="" data-target="#modal-goodissuedate-{{$receiptasn->id}}"--}}
+                            {{--                                               data-toggle="modal">--}}
+                            {{--                                                <button type="button"--}}
+                            {{--                                                        class="btn waves-effect waves-light btn-outline-info btn-md">--}}
+                            {{--                                                    <img src="{{asset('/ico/closeverific.png')}}" alt="" class="img-16">--}}
+                            {{--                                                    <span class="text-button"> Cerrar Recibo</span>--}}
+                            {{--                                                </button>--}}
+                            {{--                                            </a>--}}
+                            {{--                                            @include('Receipt.ScheduleReceipt.options.goodissuedate')--}}
+                            {{--                                        @endif--}}
+                            {{--                                    @endcan--}}
 
-{{--                                @endif--}}
-{{--                            @endif--}}
+                            {{--                                @endif--}}
+                            {{--                            @endif--}}
 
 
                             @if ($receiptasn->statusid == 'TR')
@@ -95,6 +95,18 @@
                                     </button>
                                 </a>
                                 @include('Receipt.ScheduleReceipt.options.addnote')
+                            @endif
+
+                            @if ($receiptasn->statusid === 'TR')
+                                <form action="{{ route('receiptasn.generate-edi', $receiptasn->id) }}" method="POST"
+                                      class="d-inline">
+                                    @csrf
+                                    <button type="submit" id="create-edi"
+                                            class="btn waves-effect waves-light btn-outline-info btn-md">
+                                        <img src="{{asset('/ico/code.png')}}" alt="" class="img-16 ml-1">
+                                        <span class="text-button"> Generar EDI</span>
+                                    </button>
+                                </form>
                             @endif
 
                         </div>

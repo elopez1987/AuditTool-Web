@@ -33,6 +33,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('system:deleteuser')->daily();
         $schedule->command('command:deletehistlogwebserviceizel')->weekly();
         $schedule->command('whatsapp:deletelog')->daily();
+        $schedule->command('receipt:process-pending-edi-shipments')->everyFiveMinutes()->withoutOverlapping();
 
     }
 

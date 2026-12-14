@@ -24,6 +24,12 @@ return [
 
     'telegram_yard' => env('TELEGRAM_ID', '-1001172693424'),
 
+    'lala' => [
+        'url' => env('URL_WS_LALA'),
+        'username' => env('USER_WS_LALA'),
+        'password' => env('PASSWORD_WS_LALA'),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
