@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Jobs\Recibos\SendEdiToLalaByCloseVocuherJob;
+use App\Models\Configuration\EDI\SystemEventWebService;
 use App\Models\Configuration\EdiShipment;
 use App\Services\Receipt\CountValidationAction;
 use App\Services\Receipt\CountValidationService;
@@ -28,6 +29,21 @@ beforeEach(function (): void {
     ]);
 
     Http::preventStrayRequests();
+
+    Schema::create('systemeventwebservice', function (Blueprint $table): void {
+        $table->id();
+        $table->string('centerid', 30)->nullable();
+        $table->string('warehouseid', 30)->nullable();
+        $table->string('reference', 40)->nullable();
+        $table->string('servicename', 60)->nullable();
+        $table->dateTime('processdate')->nullable();
+        $table->string('code', 510)->nullable();
+        $table->string('type', 100)->nullable();
+        $table->string('message', 300)->nullable();
+        $table->text('messagejson')->nullable();
+        $table->text('messagejsonresponse')->nullable();
+        $table->timestamps();
+    });
 
     Schema::create('edishipments', function (Blueprint $table): void {
         $table->id();
@@ -88,6 +104,18 @@ describe('LALA EDI delivery job', function (): void {
             ->and($this->shipment->error_message)->toBeNull()
             ->and((int) $this->shipment->retry_count)->toBe(1)
             ->and($this->shipment->last_retry_at)->not->toBeNull();
+
+        $event = SystemEventWebService::query()->sole();
+        expect($event->servicename)->toBe('SendToLala')
+            ->and($event->type)->toBe('OUT')
+            ->and($event->centerid)->toBe('C01')
+            ->and($event->warehouseid)->toBe('W01')
+            ->and($event->reference)->toBe('VOUCHER-001')
+            ->and($event->processdate)->not->toBeNull()
+            ->and($event->code)->toBe('202')
+            ->and($event->message)->toBe('LALA accepted the EDI shipment.')
+            ->and($event->messagejson)->toBe($this->shipment->request_payload)
+            ->and($event->messagejsonresponse)->toBe(['accepted' => true]);
     });
 
     it('records responses other than 202 as errors without automatic retries', function (int $status): void {
@@ -101,6 +129,13 @@ describe('LALA EDI delivery job', function (): void {
             ->and($this->shipment->error_code)->toBe((string) $status)
             ->and($this->shipment->response_payload)->toBe(['message' => 'LALA response']);
         Http::assertSentCount(1);
+
+        $event = SystemEventWebService::query()->sole();
+        expect($event->servicename)->toBe('SendToLala')
+            ->and($event->type)->toBe('OUT')
+            ->and($event->code)->toBe((string) $status)
+            ->and($event->message)->toBe($this->shipment->error_message)
+            ->and($event->messagejsonresponse)->toBe(['message' => 'LALA response']);
     })->with([200, 201, 204, 302, 400, 401, 422, 500]);
 
     it('stores a non-JSON response without losing the HTTP result', function (int $status, string $body): void {
@@ -111,6 +146,8 @@ describe('LALA EDI delivery job', function (): void {
         $this->shipment->refresh();
         expect($this->shipment->status)->toBe($status === 202 ? 'Completed' : 'Error')
             ->and($this->shipment->response_payload)->toBe(['body' => $body]);
+
+        expect(SystemEventWebService::query()->sole()->messagejsonresponse)->toBe(['body' => $body]);
     })->with([[202, 'Accepted'], [202, ''], [500, 'Service unavailable']]);
 
     it('records connection failures without exposing exception details', function (): void {
@@ -124,6 +161,14 @@ describe('LALA EDI delivery job', function (): void {
             ->and($this->shipment->error_code)->toBe('CONNECTION_ERROR')
             ->and($this->shipment->response_payload)->toBeNull()
             ->and($this->shipment->error_message)->toBe('Could not connect to the LALA endpoint.');
+
+        $event = SystemEventWebService::query()->sole();
+        expect($event->code)->toBe('CONNECTION_ERROR')
+            ->and($event->type)->toBe('OUT')
+            ->and($event->servicename)->toBe('SendToLala')
+            ->and($event->message)->toBe($this->shipment->error_message)
+            ->and($event->messagejson)->toBe($this->shipment->request_payload)
+            ->and($event->messagejsonresponse)->toBeNull();
     });
 
     it('rejects missing or invalid configuration without an HTTP request', function (string $key, ?string $value): void {
@@ -136,6 +181,13 @@ describe('LALA EDI delivery job', function (): void {
             ->and($this->shipment->error_code)->toBe('CONFIGURATION_ERROR')
             ->and((int) $this->shipment->retry_count)->toBe(0);
         Http::assertNothingSent();
+
+        $event = SystemEventWebService::query()->sole();
+        expect($event->code)->toBe('CONFIGURATION_ERROR')
+            ->and($event->servicename)->toBe('SendToLala')
+            ->and($event->type)->toBe('OUT')
+            ->and($event->messagejsonresponse)->toBeNull();
+
     })->with([['url', null], ['url', 'invalid-url'], ['username', ''], ['password', null]]);
 
     it('rejects missing or empty stored payloads', function (?array $payload): void {
@@ -147,6 +199,13 @@ describe('LALA EDI delivery job', function (): void {
         expect($this->shipment->refresh()->status)->toBe('Error')
             ->and($this->shipment->error_code)->toBe('INVALID_PAYLOAD');
         Http::assertNothingSent();
+
+        $event = SystemEventWebService::query()->sole();
+        expect($event->code)->toBe('INVALID_PAYLOAD')
+            ->and($event->servicename)->toBe('SendToLala')
+            ->and($event->type)->toBe('OUT')
+            ->and($event->messagejson)->toBe($payload)
+            ->and($event->messagejsonresponse)->toBeNull();
     })->with([null, [[]]]);
 
     it('does not resend completed or deleted shipments', function (bool $deleted): void {
@@ -162,6 +221,7 @@ describe('LALA EDI delivery job', function (): void {
         SendEdiToLalaByCloseVocuherJob::dispatch($id);
 
         Http::assertNothingSent();
+        expect(SystemEventWebService::query()->count())->toBe(0);
     })->with([true, false]);
 });
 
@@ -249,6 +309,8 @@ describe('pending EDI shipment command', function (): void {
 
         Http::assertSentCount(2);
         expect(EdiShipment::query()->orderBy('id')->pluck('status')->all())->toBe(['Error', 'Completed']);
+        expect(SystemEventWebService::query()->orderBy('id')->pluck('code')->all())->toBe(['500', '202'])
+            ->and(SystemEventWebService::query()->where('servicename', 'SendToLala')->where('type', 'OUT')->count())->toBe(2);
     });
 
     it('is scheduled every five minutes without overlapping executions', function (): void {

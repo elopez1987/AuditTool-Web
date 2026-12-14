@@ -87,6 +87,12 @@ final readonly class EdiShipmentDeliveryService
             'error_message' => $accepted ? null : 'LALA returned HTTP '.$response->status().'; expected HTTP 202.',
             'processed_at' => $accepted ? Carbon::now() : null,
         ]);
+
+        $this->recordDeliveryEvent(
+            $shipment,
+            (string) $response->status(),
+            $shipment->error_message ?? 'LALA accepted the EDI shipment.',
+        );
     }
 
     private function recordError(EdiShipment $shipment, string $code, string $message): void
@@ -97,6 +103,24 @@ final readonly class EdiShipmentDeliveryService
             'error_code' => $code,
             'error_message' => $message,
             'processed_at' => null,
+        ]);
+
+        $this->recordDeliveryEvent($shipment, $code, $message);
+    }
+
+    private function recordDeliveryEvent(EdiShipment $shipment, string $code, string $message): void
+    {
+        $this->repository->recordDeliveryEvent([
+            'centerid' => $shipment->centerid,
+            'warehouseid' => $shipment->warehouseid,
+            'reference' => mb_substr((string) $shipment->shipmentid, 0, 40),
+            'servicename' => 'SendToLala',
+            'processdate' => Carbon::now()->format('Y-m-d H:i:s'),
+            'code' => $code,
+            'type' => 'OUT',
+            'message' => mb_substr($message, 0, 300),
+            'messagejson' => $shipment->request_payload,
+            'messagejsonresponse' => $shipment->response_payload,
         ]);
     }
 }

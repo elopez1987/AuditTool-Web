@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Configuration;
 
+use App\Models\Configuration\EDI\SystemEventWebService;
 use App\Models\Configuration\EdiShipment;
 use App\Models\Receipt\ReceiptAsn;
 use App\Services\Configuration\EdiShipmentStatus;
@@ -47,6 +48,12 @@ final class EdiShipmentRepository
     public function saveDeliveryResult(EdiShipment $shipment, array $result): void
     {
         $shipment->update($result);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    public function recordDeliveryEvent(array $attributes): void
+    {
+        SystemEventWebService::query()->create($attributes);
     }
 
     public function findReceiptForPayload(int $receiptId): ReceiptAsn

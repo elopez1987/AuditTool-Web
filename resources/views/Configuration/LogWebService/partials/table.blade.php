@@ -22,7 +22,21 @@
             {data: 'message'},
             {data: 'type'},
             {data: 'value01'},
-            {data: 'created_at'},
+            {
+                data: 'created_at',
+                render: function (data, type, row) {
+                    if (!data) return '';
+                    if (type === 'display') {
+                        return new Date(data).toLocaleString('es-MX', {
+                            timeZone: 'America/Mexico_City',
+                            day: '2-digit', month: '2-digit', year: 'numeric',
+                            hour: '2-digit', minute: '2-digit', second: '2-digit',
+                            hour12: false
+                        });
+                    }
+                    return data; // para ordenar/filtrar usa el valor original
+                }
+            },
             {data: 'btn'}
         ],
         "dom": '<"row mb-3"<"col-sm-4"B><"col-sm-4 d-flex justify-content-center"l><"col-sm-4 d-flex justify-content-end"f>>rt<"row"<"col-sm-5"i><"col-sm-7"p>>',
