@@ -16,6 +16,7 @@ Route::middleware(['auth'])->group(function () {
 
     //  Monitor de descarga
     Route::resource('receiptasn', ReceiptAsnsController::class);
+    Route::post('receiptasn/{receiptasn}/edi', [ReceiptAsnsController::class, 'generateEdi'])->name('receiptasn.generate-edi');
     Route::get('getDataAsns', [ReceiptAsnsController::class, 'getDataAsns'])->name('getDataAsns');
 
     //  Eventos de descargas

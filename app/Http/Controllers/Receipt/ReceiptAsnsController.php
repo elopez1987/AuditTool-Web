@@ -9,6 +9,7 @@ use App\Http\Requests\Web\Receipt\ReceiptAsn\CreateReceiptAsnRequest;
 use App\Http\Resources\ReeceiptAsnResource;
 use App\Models\Receipt\ReceiptAsn;
 use App\Models\Receipt\ReceiptStock;
+use App\Services\Configuration\EdiShipmentPayloadService;
 use App\Services\Receipt\ExpectedReceiptMutationService;
 use App\Services\Receipt\ReceiptAsnShowService;
 use App\Services\Receipt\VerificationService;
@@ -160,11 +161,24 @@ class ReceiptAsnsController extends BaseController
         return view('Receipt.ReceiptAsn.show', $this->showViewModel->toArray($details, $receiptData));
     }
 
-    public function destroy(ReceiptAsn $receiptasn, Request $request, ExpectedReceiptMutationService $service)
+    public function generateEdi(ReceiptAsn $receiptasn, Request $request, EdiShipmentPayloadService $service): RedirectResponse
+    {
+        $created = $service->createPendingForCompletedReceipt(
+            (int) $receiptasn->id,
+            (string) $request->user()->username,
+        );
+
+        return redirect()->route('receiptasn.show', $receiptasn->uuid_asn)->with(
+            $created ? 'success' : 'info',
+            $created ? 'EDI generado y pendiente de envío.' : 'El recibo ya tiene un EDI completado; no se generó otro registro.',
+        );
+    }
+
+    public function destroy(ReceiptAsn $receiptasn, Request $request, ExpectedReceiptMutationService $service): RedirectResponse
     {
         $service->deleteAsn((int) $receiptasn->id, (string) $request->user()->username);
 
-        return $this->successResponse('receiptasn.index');
+        return redirect()->route('receiptasn.index')->with('success', 'Recibo eliminado con éxito.');
     }
 
     /** @return Collection<int, ReceiptStock> */
