@@ -1,18 +1,18 @@
 <script>
     var oTable = $("#table-logs").DataTable({
         "paging": true,
-        "searching": true,
+        "searching": false,
         "ordering": true,
         "sScrollY": "500px",
         "serverSide": true,
         "ajax": {
-            url: 'getDataLogsWs',
+            url: '{{ route('getDataLogsWs') }}',
             data: function (d) {
                 d.reference = $('input[name=reference]').val();
-
-                d.date_in = $('text[name=date_in]').val();
-                d.date_out = $('text[name=date_out]').val();
-                d.boxnumber = $('input[name=boxnumber]').val();
+                d.servicename = document.getElementById('servicename').value;
+                d.code = document.getElementById('code').value;
+                d.date_in = document.getElementById('date_in').value;
+                d.date_out = document.getElementById('date_out').value;
             }
         },
         "columns": [
@@ -74,9 +74,17 @@
             }
         },
     });
-    $('#search').on('submit', function (e) {
-        oTable.draw();
+    const startDate = document.getElementById('date_in');
+    const endDate = document.getElementById('date_out');
+
+    startDate.addEventListener('change', function () {
+        endDate.min = startDate.value;
+    });
+    endDate.min = startDate.value;
+
+    document.getElementById('search').addEventListener('submit', function (e) {
         e.preventDefault();
+        oTable.draw();
     });
 </script>
 

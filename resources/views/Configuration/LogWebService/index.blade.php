@@ -8,13 +8,10 @@
                     Monitor de WebService
                 </div>
                 <div class="card-body">
-                    <form method="GET" id="search" role="form">
-                        {{csrf_field()}}
+                    <form method="GET" action="{{ route('webservicelog.index') }}" id="search" role="form">
                         <div class="row">
                             <div class="col-md-12">
-                                <a href="">
-                                    @include('buttons.search')
-                                </a>
+                                @include('buttons.search')
                                 <a href="{{route('home')}}">
                                     @include('buttons.cancel')
                                 </a>
@@ -25,7 +22,36 @@
                             <div class="col-lg-2 col-md-6 col-sm-12">
                                 <div class="form-group">
                                     <label for="reference">Referencia</label>
-                                    <input type="text" class="form-control" id="reference" name="reference">
+                                    <input type="text" class="form-control" id="reference" name="reference"
+                                           value="{{ $filters['reference'] ?? '' }}">
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="servicename">Servicio</label>
+                                    <input type="text" class="form-control" id="servicename" name="servicename"
+                                           value="{{ $filters['servicename'] ?? '' }}">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="code">Código</label>
+                                    <input type="text" class="form-control" id="code" name="code"
+                                           value="{{ $filters['code'] ?? '' }}">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="date_in">Fecha inicial</label>
+                                    <input type="date" class="form-control" id="date_in" name="date_in"
+                                           value="{{ $filters['date_in'] ?? '' }}">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="date_out">Fecha final</label>
+                                    <input type="date" class="form-control" id="date_out" name="date_out"
+                                           value="{{ $filters['date_out'] ?? '' }}">
                                 </div>
                             </div>
                         </div>
