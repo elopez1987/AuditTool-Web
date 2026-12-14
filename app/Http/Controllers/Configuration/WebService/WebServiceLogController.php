@@ -20,11 +20,9 @@ class WebServiceLogController extends BaseController
 
     public function getDataLogsWs(Request $request)
     {
-        $data = SystemEventWebService::controlAccessUser()
-            ->with(['center:centerid,name,description', 'warehouse:warehouseid,name'])
-            ->when($request->filled('reference'), function ($query) use ($request) {
-                $query->where('systemeventwebservice.reference', $request->reference);
-            });
+        $data = SystemEventWebService::when($request->filled('reference'), function ($query) use ($request) {
+            $query->where('systemeventwebservice.reference', $request->reference);
+        });
 
         return DataTables::of($data)
             ->addColumn('btn', 'Configuration.LogWebService.partials.buttons')
