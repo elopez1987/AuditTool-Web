@@ -24,8 +24,8 @@
                         <div class="row">
                             <div class="col-lg-2 col-md-6 col-sm-12">
                                 <div class="form-group">
-                                    <label for="folionumber">Referencia</label>
-                                    <input type="text" class="form-control" id="folionumber" name="folionumber">
+                                    <label for="reference">Referencia</label>
+                                    <input type="text" class="form-control" id="reference" name="reference">
                                 </div>
                             </div>
                         </div>
@@ -35,8 +35,6 @@
                             <table id="table-logs" class="table table-bordered  table-condensed">
                                 <thead>
                                 <tr>
-                                    <th>C.Distribución</th>
-                                    <th>Bodega</th>
                                     <th>Referencia</th>
                                     <th>Servicio</th>
                                     <th>Código</th>

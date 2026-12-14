@@ -8,15 +8,14 @@
         "ajax": {
             url: 'getDataLogsWs',
             data: function (d) {
+                d.reference = $('input[name=reference]').val();
+
                 d.date_in = $('text[name=date_in]').val();
                 d.date_out = $('text[name=date_out]').val();
-                d.folionumber = $('input[name=folionumber]').val();
                 d.boxnumber = $('input[name=boxnumber]').val();
             }
         },
         "columns": [
-            {data: 'center.description',name:'center.description'},
-            {data: 'warehouse.name',name:'warehouse.name'},
             {data: 'reference'},
             {data: 'servicename'},
             {data: 'code'},
