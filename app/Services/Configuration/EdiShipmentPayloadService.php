@@ -132,8 +132,8 @@ final readonly class EdiShipmentPayloadService
         $invoice = $this->quantity($stock->getRawOriginal('invoice'), 'QuantityInvoice');
         $creditNote = $this->quantity($stock->getRawOriginal('creditnote'), 'QuantityCreditNote');
         $gifts = $this->quantity($stock->getRawOriginal('gifts'), 'QuantityGifts');
-        $selled = $this->quantity($stock->getRawOriginal('selled'), 'QuantitySelled');
         $loaded = $this->quantity($stock->getRawOriginal('loaded'), 'QuantityLoaded');
+        $selled = $loaded->minus($rotary->plus($definitive));
 
         $this->validateStockQuantities(
             $rotary,
@@ -207,6 +207,10 @@ final readonly class EdiShipmentPayloadService
     ): void {
         $received = $rotary->plus($definitive);
 
+        if ($selled->isNegative()) {
+            throw new ApiBusinessRuleException('QuantitySelled no puede ser negativo en el mensaje EDI.');
+        }
+
         if ($creditNote->isPositive() && $received->isLessThan($creditNote)) {
             throw new ApiBusinessRuleException("El producto {$partNumber} no cumple QuantityRotary + QuantityDefinitive >= QuantityCreditNote.");
         }
@@ -215,7 +219,7 @@ final readonly class EdiShipmentPayloadService
             throw new ApiBusinessRuleException("El producto {$partNumber} excede la cantidad permitida para venta.");
         }
 
-        if (! $loaded->isEqualTo($received->plus($gifts)->plus($selled))) {
+        if (! $loaded->isEqualTo($received->plus($selled))) {
             throw new ApiBusinessRuleException("El producto {$partNumber} no cumple la conciliación de QuantityLoaded.");
         }
     }
