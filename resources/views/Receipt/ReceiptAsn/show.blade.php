@@ -104,7 +104,7 @@
                                     <button type="submit" id="create-edi"
                                             class="btn waves-effect waves-light btn-outline-info btn-md">
                                         <img src="{{asset('/ico/code.png')}}" alt="" class="img-16 ml-1">
-                                        <span class="text-button"> Generar EDI</span>
+                                        <span class="text-button"> Generar interface</span>
                                     </button>
                                 </form>
                             @endif
