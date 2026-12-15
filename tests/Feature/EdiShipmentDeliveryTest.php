@@ -543,6 +543,54 @@ describe('count validation EDI dispatch', function (): void {
             Http::assertNothingSent();
         });
 
+        it('calculates EDI sales from loaded minus verified rotary and definitive quantities', function (
+            string $loaded,
+            string $rotary,
+            string $definitive,
+            string $gifts,
+            float $expectedSelled,
+        ): void {
+            DB::table('receiptstock')->where('id', 1)->update([
+                'loaded' => $loaded,
+                'gifts' => $gifts,
+                'selled' => 999,
+            ]);
+            DB::table('receipt_verifications')->update(['quantity' => $rotary]);
+            DB::table('receipt_verifications')->insert([
+                'receiptasn_id' => 1,
+                'receiptstock_id' => 1,
+                'type_id' => VerificationType::Definitive->value,
+                'quantity' => $definitive,
+            ]);
+
+            $this->post(route('receiptasn.generate-edi', 1))
+                ->assertSessionHas('success');
+
+            $product = EdiShipment::query()->sole()->request_payload['MessageBody']['StockRoute']['Items']['Product'][0];
+
+            expect((float) $product['QuantitySelled'])->toBe($expectedSelled)
+                ->and((float) $product['QuantityRotary'])->toBe((float) $rotary)
+                ->and((float) $product['QuantityDefinitive'])->toBe((float) $definitive)
+                ->and((float) $product['QuantityGifts'])->toBe((float) $gifts)
+                ->and((float) DB::table('receiptstock')->value('selled'))->toBe(999.0);
+        })->with([
+            'partial return' => ['534', '450', '12', '0', 72.0],
+            'complete return' => ['534', '534', '0', '0', 0.0],
+            'decimal quantities' => ['10.7500', '2.2500', '1.1250', '0', 7.375],
+            'gifts are not deducted from sales' => ['10', '3', '1', '2', 6.0],
+        ]);
+
+        it('rejects EDI generation when verified quantities exceed the loaded quantity', function (): void {
+            DB::table('receipt_verifications')->update(['quantity' => 3]);
+
+            $this->from(route('receiptasn.show', 'receipt-uuid'))
+                ->post(route('receiptasn.generate-edi', 1))
+                ->assertRedirect(route('receiptasn.show', 'receipt-uuid'))
+                ->assertSessionHas('error', 'QuantitySelled no puede ser negativo en el mensaje EDI.');
+
+            expect(EdiShipment::query()->count())->toBe(0);
+        });
+
         it('does not confuse completed shipments from another receipt or warehouse', function (string $column, string $value): void {
             EdiShipment::query()->create([
                 ...['centerid' => 'C01', 'warehouseid' => 'W01', 'shipmentid' => 'VOUCHER-001'],
