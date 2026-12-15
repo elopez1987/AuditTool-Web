@@ -268,8 +268,8 @@ final readonly class VerificationService
         $gifts = ReceiptQuantity::expected($line->gifts);
         $invoice = ReceiptQuantity::expected($line->invoice);
         $creditNote = ReceiptQuantity::expected($line->creditNote);
-        //        $maximumReturn = $loaded->minus($gifts)->minus($invoice)->plus($creditNote);
-        $maximumReturn = ReceiptQuantity::expected($line->loaded);
+        $maximumReturn = $loaded->minus($gifts)->minus($invoice)->plus($creditNote);
+        //        $maximumReturn = ReceiptQuantity::expected($line->loaded);
 
         if ($maximumReturn->isNegative()) {
             throw ValidationException::withMessages([
