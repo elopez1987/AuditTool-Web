@@ -35,8 +35,17 @@ final class ReceiptAsnShowViewModel
         /** @var list<array<string, mixed>> $expectedLines */
         $expectedLines = $receiptData['ExpectedLines'] ?? [];
         $expectedLinesByKey = [];
+        $verificationWarnings = [];
         foreach ($expectedLines as $line) {
             $expectedLinesByKey[$this->lineKey($line)] = $line;
+            if (($line['ReconciliationMessage'] ?? null) !== null) {
+                $verificationWarnings[] = [
+                    'source' => $line['Source'],
+                    'lineId' => $line['ExpectedLineId'],
+                    'partNumberCode' => $line['PartNumberCode'],
+                    'message' => $line['ReconciliationMessage'],
+                ];
+            }
         }
 
         /** @var list<array<string, mixed>> $products */
@@ -62,6 +71,7 @@ final class ReceiptAsnShowViewModel
             'definitiveVerificationEvidences' => $details['definitiveVerificationEvidences'],
             'expectedProducts' => $expectedProducts,
             'verificationLines' => $expectedLines,
+            'verificationWarnings' => $verificationWarnings,
         ];
     }
 

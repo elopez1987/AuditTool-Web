@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\ApiBusinessRuleException;
 use App\Http\Controllers\Receipt\ReceiptAsnsController;
 use App\Repositories\Receipt\ReceiptAsnShowRepository;
 use App\Services\Receipt\ReceiptAsnShowService;
+use App\Services\Receipt\VerificationService;
 use App\User;
 use App\ViewModels\Receipt\ReceiptAsnShowViewModel;
 use Auth0\Laravel\Middleware\AuthenticatorMiddleware;
@@ -18,6 +20,16 @@ beforeEach(function (): void {
     $this->prepareAuthenticationSchema();
     $userId = $this->localUser(['username' => 'receipt.operator', 'name' => 'Receipt Operator']);
     $this->actingAs(User::findOrFail($userId), 'web');
+
+    Schema::table('roles', function (Blueprint $table): void {
+        $table->string('description')->nullable();
+    });
+    DB::table('roles')->insert([
+        'id' => 1, 'name' => 'receipt.viewer', 'guard_name' => 'web', 'description' => 'Receipt Viewer',
+    ]);
+    DB::table('model_has_roles')->insert([
+        'role_id' => 1, 'model_type' => User::class, 'model_id' => $userId,
+    ]);
 
     Schema::create('receiptasn', function (Blueprint $table): void {
         $table->id();
@@ -287,10 +299,70 @@ it('redirects receipt detail conflicts with a web alert instead of JSON', functi
         ->assertSessionHas('error', $message)
         ->assertSessionMissing('success');
 })->with([
-    'excess receipt' => [8.0, 'TRP-01', 'La línea tiene una recepción histórica excedida; requiere conciliación.'],
     'negative receipt' => [-1.0, 'TRP-01', 'La línea tiene cantidades históricas negativas; requiere conciliación.'],
     'invalid classification' => [1.0, 'OTHER', 'La línea tiene clasificaciones históricas no válidas; requiere conciliación.'],
 ])->with([true, false]);
+
+it('shows receipt details and a persistent alert for historical excess', function (bool $acceptJson): void {
+    $this->withoutMiddleware(AuthenticatorMiddleware::class);
+    DB::table('receiptstock')->update([
+        'loaded' => DB::raw('quantity'),
+        'gifts' => 0,
+        'invoice' => 0,
+        'creditnote' => 0,
+    ]);
+    DB::table('receipt_verifications')->insert([
+        'receiptasn_id' => 1,
+        'inventorypartnumber_id' => 1,
+        'receiptstock_id' => 1,
+        'quantity' => 8,
+        'type_id' => 'TRP-01',
+    ]);
+
+    $this->get(
+        route('receiptasn.show', 'a8d50b98-d09b-44a8-ab54-5a18449de916'),
+        $acceptJson ? ['Accept' => 'application/json'] : [],
+    )
+        ->assertOk()
+        ->assertViewIs('Receipt.ReceiptAsn.show')
+        ->assertViewHas('verificationLines', fn (array $lines): bool => count($lines) === 2
+            && $lines[0]['ExpectedTotal'] === '7.0000'
+            && $lines[0]['VerifiedTotal'] === '8.0000'
+            && $lines[0]['RemainingTotal'] === '-1.0000'
+            && $lines[0]['RequiresReconciliation'] === true
+            && $lines[0]['CanReceive'] === false)
+        ->assertSee('alert alert-warning', false)
+        ->assertSee('La línea tiene una recepción histórica excedida; requiere conciliación.')
+        ->assertSee('No puede continuar el proceso hasta validar y conciliar las diferencias encontradas.')
+        ->assertSee('SKU-001')
+        ->assertSee('SKU-002')
+        ->assertSessionMissing('error');
+
+    $service = $this->app->make(VerificationService::class);
+    expect(fn () => $service->summary(1))
+        ->toThrow(ApiBusinessRuleException::class, 'La línea tiene una recepción histórica excedida; requiere conciliación.');
+    expect(fn () => $service->confirmFinish(1, true, 'Review required.', (int) auth()->id()))
+        ->toThrow(ApiBusinessRuleException::class, 'La línea tiene una recepción histórica excedida; requiere conciliación.');
+    $this->assertDatabaseHas('receipt_verifications', ['receiptstock_id' => 1, 'quantity' => 8]);
+    $this->assertDatabaseHas('receiptasn', ['id' => 1, 'statusid' => 'PG']);
+})->with([true, false]);
+
+it('shows receipt details without a reconciliation alert when quantities are valid', function (): void {
+    $this->withoutMiddleware(AuthenticatorMiddleware::class);
+    DB::table('receiptstock')->update([
+        'loaded' => DB::raw('quantity'),
+        'gifts' => 0,
+        'invoice' => 0,
+        'creditnote' => 0,
+    ]);
+
+    $this->get(route('receiptasn.show', 'a8d50b98-d09b-44a8-ab54-5a18449de916'))
+        ->assertOk()
+        ->assertViewHas('verificationWarnings', [])
+        ->assertDontSee('El recibo requiere validación.')
+        ->assertSee('SKU-001')
+        ->assertSee('SKU-002');
+});
 
 it('keeps detail query counts constant as evidence comments and incidences grow', function (): void {
     $service = $this->app->make(ReceiptAsnShowService::class);

@@ -154,7 +154,7 @@ class ReceiptAsnsController extends BaseController
         $receipt = $details['receipt'];
         $receipt->setAttribute(
             'verification_summary',
-            $this->verificationService->summary((int) $receipt->id),
+            $this->verificationService->summaryForDisplay((int) $receipt->id),
         );
         $receiptData = ReeceiptAsnResource::make($receipt)->resolve(request());
 
