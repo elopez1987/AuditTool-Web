@@ -54,7 +54,7 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception): Response
     {
-        if ($request->routeIs('receiptasn.destroy') && ! $this->isApiRequest($request)
+        if ($request->routeIs('receiptasn.show', 'receiptasn.destroy') && ! $this->isApiRequest($request)
             && ($exception instanceof ApiBusinessRuleException || $exception instanceof ApiEntityNotFoundException)) {
             return redirect()->route('receiptasn.index')->with('error', $exception->getMessage());
         }
