@@ -7,6 +7,7 @@ use App\Repositories\Receipt\ReceiptAsnShowRepository;
 use App\Services\Receipt\ReceiptAsnShowService;
 use App\User;
 use App\ViewModels\Receipt\ReceiptAsnShowViewModel;
+use Auth0\Laravel\Middleware\AuthenticatorMiddleware;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
@@ -261,6 +262,35 @@ it('retains historical photo and comment authors after soft deletion', function 
     expect($repository->comments(1)->first()->user?->name)->toBe('RECEIPT OPERATOR');
     expect($repository->evidences(1)->first()->user?->name)->toBe('RECEIPT OPERATOR');
 });
+
+it('redirects receipt detail conflicts with a web alert instead of JSON', function (float $quantity, string $type, string $message, bool $acceptJson): void {
+    $this->withoutMiddleware(AuthenticatorMiddleware::class);
+    DB::table('receiptstock')->where('id', 1)->update([
+        'loaded' => 7,
+        'gifts' => 0,
+        'invoice' => 0,
+        'creditnote' => 0,
+    ]);
+    DB::table('receipt_verifications')->insert([
+        'receiptasn_id' => 1,
+        'inventorypartnumber_id' => 1,
+        'receiptstock_id' => 1,
+        'quantity' => $quantity,
+        'type_id' => $type,
+    ]);
+
+    $this->get(
+        route('receiptasn.show', 'a8d50b98-d09b-44a8-ab54-5a18449de916'),
+        $acceptJson ? ['Accept' => 'application/json'] : [],
+    )
+        ->assertRedirect(route('receiptasn.index'))
+        ->assertSessionHas('error', $message)
+        ->assertSessionMissing('success');
+})->with([
+    'excess receipt' => [8.0, 'TRP-01', 'La línea tiene una recepción histórica excedida; requiere conciliación.'],
+    'negative receipt' => [-1.0, 'TRP-01', 'La línea tiene cantidades históricas negativas; requiere conciliación.'],
+    'invalid classification' => [1.0, 'OTHER', 'La línea tiene clasificaciones históricas no válidas; requiere conciliación.'],
+])->with([true, false]);
 
 it('keeps detail query counts constant as evidence comments and incidences grow', function (): void {
     $service = $this->app->make(ReceiptAsnShowService::class);
