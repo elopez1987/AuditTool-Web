@@ -194,13 +194,26 @@ final readonly class VerificationService
     /** @return list<array<string, mixed>> */
     public function summary(int $receiptId): array
     {
+        return $this->buildSummary($receiptId);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function summaryForDisplay(int $receiptId): array
+    {
+        return $this->buildSummary($receiptId, allowHistoricalExcess: true);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function buildSummary(int $receiptId, bool $allowHistoricalExcess = false): array
+    {
         $balances = $this->repository->balances($receiptId);
         $unlinkedProducts = $this->repository->unlinkedProductIds($receiptId);
 
         return array_map(
-            function (ExpectedReceiptLine $line) use ($balances, $unlinkedProducts): array {
-                $balance = $this->balance($line, $balances[$line->key()] ?? []);
-                $balance['RequiresReconciliation'] = in_array($line->productId, $unlinkedProducts, true);
+            function (ExpectedReceiptLine $line) use ($balances, $unlinkedProducts, $allowHistoricalExcess): array {
+                $balance = $this->balance($line, $balances[$line->key()] ?? [], $allowHistoricalExcess);
+                $balance['RequiresReconciliation'] = in_array($line->productId, $unlinkedProducts, true)
+                    || ($balance['ReconciliationMessage'] ?? null) !== null;
                 $balance['CanReceive'] = $balance['CanReceive'] && ! $balance['RequiresReconciliation'];
 
                 return $balance;
@@ -212,7 +225,7 @@ final readonly class VerificationService
     /** @param array<string, string> $totals
      * @return array<string, mixed>
      */
-    private function balance(ExpectedReceiptLine $line, array $totals): array
+    private function balance(ExpectedReceiptLine $line, array $totals, bool $allowHistoricalExcess = false): array
     {
         if (array_diff(array_keys($totals), array_column(VerificationType::cases(), 'value')) !== []) {
             throw new ApiBusinessRuleException('La línea tiene clasificaciones históricas no válidas; requiere conciliación.');
@@ -227,11 +240,18 @@ final readonly class VerificationService
             throw new ApiBusinessRuleException('La línea tiene cantidades históricas negativas; requiere conciliación.');
         }
 
-        if ($total->isGreaterThan($expected)) {
+        $hasHistoricalExcess = $total->isGreaterThan($expected);
+
+        if ($hasHistoricalExcess && ! $allowHistoricalExcess) {
             throw new ApiBusinessRuleException('La línea tiene una recepción histórica excedida; requiere conciliación.');
         }
 
         return [
+            ...($allowHistoricalExcess ? [
+                'ReconciliationMessage' => $hasHistoricalExcess
+                    ? 'La línea tiene una recepción histórica excedida; requiere conciliación.'
+                    : null,
+            ] : []),
             'Source' => $line->source->value,
             'ExpectedLineId' => $line->id,
             'PartNumberCode' => $line->partNumberCode,

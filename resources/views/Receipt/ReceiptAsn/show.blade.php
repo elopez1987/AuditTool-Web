@@ -1,5 +1,19 @@
 @extends('layouts.app')
 @section('content')
+    @if($verificationWarnings !== [])
+        <div class="alert alert-warning" role="alert">
+            <h5 class="alert-heading">El recibo requiere validación.</h5>
+            <p>No puede continuar el proceso hasta validar y conciliar las diferencias encontradas.</p>
+            <ul class="mb-0">
+                @foreach($verificationWarnings as $warning)
+                    <li>
+                        <strong>{{$warning['partNumberCode']}} ({{$warning['source']}}, línea {{$warning['lineId']}}):</strong>
+                        {{$warning['message']}}
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     <div class="row">
         <div class="col-12">
             <div class="card">
