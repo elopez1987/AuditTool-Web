@@ -23,6 +23,7 @@
         "columns": [
             {data: 'center.description', name: 'center.description'},
             {data: 'warehouse.name', name: 'warehouse.name'},
+            {data: 'workday'},
             {data: 'shipmentid'},
             {data: 'provider.name', name: 'provider.name'},
             {data: 'operator.name', name: 'operator.name'},
@@ -49,16 +50,33 @@
                     color: black;">${name}</span>`;
                 }
             },
+            {
+                data: 'created_at',
+                render: function (data, type, row) {
+                    if (!data) return '';
+                    if (type === 'display') {
+                        return new Date(data).toLocaleString('es-MX', {
+                            timeZone: 'America/Mexico_City',
+                            day: '2-digit', month: '2-digit', year: 'numeric',
+                            hour: '2-digit', minute: '2-digit', second: '2-digit',
+                            hour12: false
+                        });
+                    }
+                    return data; // para ordenar/filtrar usa el valor original
+                }
+            },
             {data: 'btn'},
         ],
         "columnDefs": [
             {"width": "280px", "targets": 0},
             {"width": "280px", "targets": 1},
-            {"width": "100px", "targets": 2},
-            {"width": "100px", "targets": 3},
-            {"width": "150px", "targets": 4},
-            {"width": "150px", "targets": 5},
+            {"width": "250px", "targets": 2},
+            {"width": "250px", "targets": 3},
+            {"width": "350px", "targets": 4},
+            {"width": "380px", "targets": 5},
             {"width": "250px", "targets": 6},
+            {"width": "250px", "targets": 7},
+            {"width": "250px", "targets": 8},
         ],
 
         "dom": '<"row mb-3"<"col-sm-4"B><"col-sm-4 d-flex justify-content-center"l><"col-sm-4 d-flex justify-content-end"f>>rt<"row"<"col-sm-5"i><"col-sm-7"p>>',

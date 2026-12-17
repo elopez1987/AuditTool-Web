@@ -64,10 +64,12 @@
                                 <tr>
                                     <th>{{ ui_label('receiptasn_cdistribucion_index','C.Distribución') }}</th>
                                     <th>{{ ui_label('receiptasn_warehouse_index','Bodega') }}</th>
-                                    <th>{{ ui_label('receiptasn_shipmentid_index','Recibo') }}</th>
+                                    <th>{{ ui_label('receiptasn_cdistribucion_index','F. de trabajo') }}</th>
+                                    <th>{{ ui_label('receiptasn_shipmentid_index','Vale') }}</th>
                                     <th>{{ ui_label('receiptasn_provider_index','Ruta') }}</th>
                                     <th>{{ ui_label('receiptasn_delivery_index','Operador') }}</th>
                                     <th>{{ ui_label('receiptasn_statusid_index','Estatus') }}</th>
+                                    <th>F. de creación</th>
                                     <th>Opciones</th>
                                 </tr>
                                 </thead>
