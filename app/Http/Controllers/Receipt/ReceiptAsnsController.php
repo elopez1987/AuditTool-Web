@@ -60,6 +60,7 @@ class ReceiptAsnsController extends BaseController
                 'receiptasn.uuid_asn',
                 'receiptasn.centerid',
                 'receiptasn.warehouseid',
+                'receiptasn.workday',
                 'receiptasn.shipmentid',
                 'receiptasn.providerid',
                 'receiptasn.addasndate',
@@ -67,6 +68,7 @@ class ReceiptAsnsController extends BaseController
                 'receiptasn.cancellationdate',
                 'receiptasn.statusid',
                 'receiptasn.operatorid',
+                'receiptasn.created_at',
             ]);
 
         return DataTables::of($data)
