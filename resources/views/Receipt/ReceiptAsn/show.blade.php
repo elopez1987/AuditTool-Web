@@ -7,7 +7,8 @@
             <ul class="mb-0">
                 @foreach($verificationWarnings as $warning)
                     <li>
-                        <strong>{{$warning['partNumberCode']}} ({{$warning['source']}}, línea {{$warning['lineId']}}):</strong>
+                        <strong>{{$warning['partNumberCode']}} ({{$warning['source']}}, línea {{$warning['lineId']}}
+                            ):</strong>
                         {{$warning['message']}}
                     </li>
                 @endforeach
@@ -18,7 +19,8 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    Detalle de recibo
+                    Detalle de recibo --
+                    <spam>{{$receiptasn->status->name}}</spam>
                 </div>
                 <div class="card-body">
                     <div class="row mb-1">
@@ -111,6 +113,15 @@
                                 @include('Receipt.ScheduleReceipt.options.addnote')
                             @endif
 
+{{--                            @if ($receiptasn->statusid === 'PR')--}}
+{{--                                <a href="" data-toggle="modal" id="reloadvalidation">--}}
+{{--                                    <button type="button" class="btn waves-effect waves-light btn-outline-info btn-md">--}}
+{{--                                        <img src="{{asset('/ico/cloudrefresh_icon-icons.com_54403.png')}}" alt="" class="img-16 ml-1">--}}
+{{--                                        <span class="text-button"> Reiniciar validación</span>--}}
+{{--                                    </button>--}}
+{{--                                </a>--}}
+{{--                            @endif--}}
+
                             @if ($receiptasn->statusid === 'TR')
                                 <form action="{{ route('receiptasn.generate-edi', $receiptasn->id) }}" method="POST"
                                       class="d-inline">
@@ -134,8 +145,7 @@
                                     <div class="d-flex flex-row comment-row m-t-0">
                                         <div class="comment-text w-100">
                                             <h6 class="font-weight-light">Centro de distribución:</h6>
-                                            <span
-                                                    class="m-b-15 d-block font-12"> {{$receiptasn->center ? $receiptasn->center->description :''}}</span>
+                                            <span class="m-b-15 d-block font-12"> {{$receiptasn->center ? $receiptasn->center->description :''}}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -143,8 +153,7 @@
                                     <div class="d-flex flex-row comment-row m-t-0">
                                         <div class="comment-text w-100">
                                             <h6 class="font-weight-light">Bodega:</h6>
-                                            <span
-                                                    class="m-b-15 d-block font-12"> {{$receiptasn->warehouse ? $receiptasn->warehouse->name : ''}}</span>
+                                            <span class="m-b-15 d-block font-12"> {{$receiptasn->warehouse ? $receiptasn->warehouse->name : ''}}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -162,14 +171,44 @@
                                     <div class="d-flex flex-row comment-row m-t-0">
                                         <div class="comment-text w-100">
                                             <h6 class="font-weight-light">Ruta:</h6>
-                                            <span
-                                                    class="m-b-15 d-block font-12"> {{$receiptasn->provider ? $receiptasn->provider->name : ''}}</span>
+                                            <span class="m-b-15 d-block font-12"> {{$receiptasn->provider ? $receiptasn->provider->name : ''}}</span>
                                         </div>
                                     </div>
                                 </div>
-
+                                <div class="col-lg-2 col-md-6 col-sm-12">
+                                    <div class="d-flex flex-row comment-row m-t-0">
+                                        <div class="comment-text w-100">
+                                            <h6 class="font-weight-light">Operador:</h6>
+                                            <span class="m-b-15 d-block font-12"> {{$receiptasn->operator ? $receiptasn->operator->name : ''}}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+
+                            <hr class="mt-4">
+
                             <div class="row">
+                                <div class="col-lg-4">
+                                    <div class="d-flex flex-row comment-row m-t-0">
+                                        <div class="comment-text w-100">
+                                            <h6 class="font-weight-light">Verificador Traxion:</h6>
+                                            <span class="m-b-15 d-block font-12 font-12"> {{$receiptasn->receiptdata->usertraxion->name ?? ''}}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="d-flex flex-row comment-row m-t-0">
+                                        <div class="comment-text w-100">
+                                            <h6 class="font-weight-light">Verificador Lala:</h6>
+                                            <span class="m-b-15 d-block font-12 font-12"> {{$receiptasn->receiptdata->userlala->name ?? ''}}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="mt-3">
+
+                            <div class="row mt-4">
                                 <div class="col-lg-2 col-md-6 col-sm-12">
                                     <div class="d-flex flex-row comment-row m-t-0">
                                         <div class="comment-text w-100">
@@ -259,7 +298,7 @@
                                                             <th>SKU</th>
                                                             <th>Descripción</th>
                                                             <th>Unidad de medida</th>
-                                                            <th>Cantidad</th>
+                                                            <th>Cantidad Max.</th>
                                                             <th>Rotativa</th>
                                                             <th>Definitiva</th>
                                                         </tr>

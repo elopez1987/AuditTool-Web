@@ -3,6 +3,7 @@
 namespace App\Models\Receipt;
 
 use App\Models\Yard\StorageLocation;
+use App\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\LogOptions;
@@ -36,5 +37,15 @@ class ReceiptAsnData extends Model
     public function location(): BelongsTo
     {
         return $this->belongsTo(StorageLocation::class, 'locationid', 'id');
+    }
+
+    public function usertraxion(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_verification', 'id');
+    }
+
+    public function userlala(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_receiver', 'id');
     }
 }
