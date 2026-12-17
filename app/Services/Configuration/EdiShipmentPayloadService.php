@@ -109,7 +109,7 @@ final readonly class EdiShipmentPayloadService
             'RouteName' => $this->requiredText($provider->name, 'RouteName'),
             'EmployeeId' => $this->requiredText($operator->barcode, 'EmployeeId', 30),
             'EmployeeName' => mb_strtoupper($this->requiredText($operator->name, 'EmployeeName')),
-            'PostingDate' => $date,
+            'PostingDate' => $receipt->workday,
             'SalesDate' => $date,
             'MessageBody' => $messageBody,
         ];
